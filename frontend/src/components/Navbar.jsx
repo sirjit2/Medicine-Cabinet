@@ -1,77 +1,213 @@
+import { useEffect, useRef, useState } from 'react';
+import {
+  Menu, Search, Bell, ChevronDown, LogOut, UserRound, Settings, Plus,
+  ShieldAlert, Clock, Package, CheckCircle2,
+} from 'lucide-react';
 import { useApp } from '../context/AppContext';
+import { buildAlerts } from '../lib/schedule';
 import './Navbar.css';
 
-const Navbar = ({ onLogout }) => {
-  const { sidebarOpen, setSidebarOpen, activePage } = useApp();
+const PAGES = {
+  dashboard: { title: 'Dashboard', section: 'Overview' },
+  medications: { title: 'Medications', section: 'My medicines' },
+  timeline: { title: 'Dose history', section: 'My medicines' },
+  sideeffects: { title: 'Side effects', section: 'My medicines' },
+  interactions: { title: 'Interactions', section: 'Safety & sharing' },
+  reports: { title: 'Doctor reports', section: 'Safety & sharing' },
+};
 
-  const pageTitles = {
-    dashboard: 'Dashboard',
-    medications: 'My Medications',
-    interactions: 'Drug Interactions',
-    sideeffects: 'Side Effects Tracker',
-    timeline: 'Dosage Timeline',
-    reports: 'Reports & Summaries',
+const ALERT_ICONS = { interaction: ShieldAlert, late: Clock, refill: Package };
+const ROLE_LABELS = { patient: 'Patient', caregiver: 'Caregiver', clinician: 'Clinician' };
+
+/** Closes a popover on outside click or Escape. */
+function useDismiss(open, setOpen) {
+  const ref = useRef(null);
+  useEffect(() => {
+    if (!open) return undefined;
+    const onDown = (e) => { if (ref.current && !ref.current.contains(e.target)) setOpen(false); };
+    const onKey = (e) => { if (e.key === 'Escape') setOpen(false); };
+    document.addEventListener('mousedown', onDown);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('mousedown', onDown);
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [open, setOpen]);
+  return ref;
+}
+
+const initials = (name = '') =>
+  name.split(/\s+/).filter(Boolean).slice(0, 2).map((p) => p[0].toUpperCase()).join('') || '?';
+
+const Navbar = ({ onLogout }) => {
+  const { user, activePage, setActivePage, setMobileNavOpen, medications, doseLog, openMedForm } = useApp();
+
+  const [query, setQuery] = useState('');
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [notifOpen, setNotifOpen] = useState(false);
+  const [userOpen, setUserOpen] = useState(false);
+
+  const searchRef = useDismiss(searchOpen, setSearchOpen);
+  const notifRef = useDismiss(notifOpen, setNotifOpen);
+  const userRef = useDismiss(userOpen, setUserOpen);
+
+  const page = PAGES[activePage] || PAGES.dashboard;
+  const alerts = buildAlerts(medications, doseLog);
+
+  const q = query.trim().toLowerCase();
+  const results = q
+    ? medications.filter((m) => `${m.name} ${m.category} ${m.doctor}`.toLowerCase().includes(q)).slice(0, 6)
+    : [];
+
+  const go = (id) => {
+    setActivePage(id);
+    setNotifOpen(false);
+    setUserOpen(false);
+    setSearchOpen(false);
+    setQuery('');
   };
 
   return (
-    <nav className="navbar">
-      <div className="navbar-left">
+    <header className="tb">
+      <div className="tb-left">
         <button
-          id="sidebar-toggle-btn"
-          className="btn btn-ghost btn-icon"
-          onClick={() => setSidebarOpen(!sidebarOpen)}
-          aria-label="Toggle sidebar"
+          type="button"
+          className="tb-icon tb-menu"
+          onClick={() => setMobileNavOpen(true)}
+          aria-label="Open menu"
         >
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-            {sidebarOpen
-              ? <><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></>
-              : <><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></>
-            }
-          </svg>
+          <Menu size={20} />
         </button>
-        <h1 className="nav-page-title">{pageTitles[activePage] || 'Dashboard'}</h1>
+        <div className="tb-title">
+          <span className="tb-crumb">{page.section}</span>
+          <h1>{page.title}</h1>
+        </div>
       </div>
 
-      <div className="navbar-right">
+      <div className="tb-right">
         {/* Search */}
-        <div className="nav-search">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-            <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
-          </svg>
+        <div className="tb-search" ref={searchRef}>
+          <Search size={16} className="tb-search-icon" />
           <input
             id="nav-search-input"
-            type="text"
-            placeholder="Search medications..."
-            className="nav-search-input"
+            type="search"
+            placeholder="Search medications"
+            value={query}
+            onChange={(e) => { setQuery(e.target.value); setSearchOpen(true); }}
+            onFocus={() => setSearchOpen(true)}
+            onKeyDown={(e) => { if (e.key === 'Enter' && q) go('medications'); }}
+            aria-label="Search medications"
+            autoComplete="off"
           />
+          {searchOpen && q && (
+            <div className="tb-pop tb-pop--search" role="listbox">
+              {results.length === 0 ? (
+                <p className="tb-empty">No medications match “{query.trim()}”.</p>
+              ) : results.map((m) => (
+                <button key={m.id} type="button" className="tb-result" onClick={() => go('medications')} role="option" aria-selected="false">
+                  <span className="tb-dot" style={{ background: m.color }} />
+                  <span className="tb-result-main">
+                    <strong>{m.name}</strong>
+                    <span>{m.dosage} · {m.frequency}</span>
+                  </span>
+                  <span className="tb-result-tag">{m.active ? m.category : 'Paused'}</span>
+                </button>
+              ))}
+            </div>
+          )}
         </div>
 
-        {/* Notifications */}
-        <button id="notifications-btn" className="btn btn-ghost btn-icon nav-notif" aria-label="Notifications">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
-            <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
-          </svg>
-          <span className="notif-badge">2</span>
+        <button id="add-medication-btn" type="button" className="tb-add" onClick={() => openMedForm()}>
+          <Plus size={17} strokeWidth={2.2} />
+          <span>Add medication</span>
         </button>
 
-        {/* User Avatar */}
-        <div className="nav-user">
-          <div className="user-avatar">JD</div>
-          <div className="user-info">
-            <span className="user-name">John Doe</span>
-            <span className="user-role">Patient</span>
-          </div>
-          <button id="logout-btn" className="btn btn-ghost btn-sm" onClick={onLogout}>
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
-              <polyline points="16 17 21 12 16 7"/>
-              <line x1="21" y1="12" x2="9" y2="12"/>
-            </svg>
+        {/* Notifications */}
+        <div className="tb-anchor" ref={notifRef}>
+          <button
+            id="notifications-btn"
+            type="button"
+            className={`tb-icon ${notifOpen ? 'is-on' : ''}`}
+            onClick={() => { setNotifOpen((o) => !o); setUserOpen(false); }}
+            aria-label={`Notifications, ${alerts.length} need attention`}
+            aria-expanded={notifOpen}
+          >
+            <Bell size={19} />
+            {alerts.length > 0 && <span className="tb-badge">{alerts.length}</span>}
           </button>
+          {notifOpen && (
+            <div className="tb-pop tb-pop--notif">
+              <div className="tb-pop-head">
+                <strong>Needs attention</strong>
+                <span>{alerts.length}</span>
+              </div>
+              {alerts.length === 0 ? (
+                <div className="tb-allclear">
+                  <CheckCircle2 size={22} />
+                  <p>You're all caught up.</p>
+                </div>
+              ) : (
+                <ul className="tb-notif-list">
+                  {alerts.map((a) => {
+                    const Icon = ALERT_ICONS[a.kind];
+                    return (
+                      <li key={a.id}>
+                        <button type="button" className="tb-notif" onClick={() => go(a.page)}>
+                          <span className={`tb-notif-ic tone-${a.tone}`}><Icon size={16} /></span>
+                          <span className="tb-notif-body">
+                            <strong>{a.title}</strong>
+                            <span>{a.text}</span>
+                          </span>
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
+            </div>
+          )}
+        </div>
+
+        {/* User */}
+        <div className="tb-anchor" ref={userRef}>
+          <button
+            type="button"
+            className={`tb-user ${userOpen ? 'is-on' : ''}`}
+            onClick={() => { setUserOpen((o) => !o); setNotifOpen(false); }}
+            aria-expanded={userOpen}
+            aria-label="Account menu"
+          >
+            <span className="tb-avatar">{initials(user?.name)}</span>
+            <span className="tb-user-text">
+              <strong>{user?.name}</strong>
+              <span>{ROLE_LABELS[user?.role] || 'Patient'}</span>
+            </span>
+            <ChevronDown size={16} className="tb-chev" />
+          </button>
+          {userOpen && (
+            <div className="tb-pop tb-pop--user" role="menu">
+              <div className="tb-user-card">
+                <span className="tb-avatar tb-avatar--lg">{initials(user?.name)}</span>
+                <div>
+                  <strong>{user?.name}</strong>
+                  <span>{user?.email || ROLE_LABELS[user?.role]}</span>
+                </div>
+              </div>
+              <button type="button" className="tb-menu-item" role="menuitem" disabled>
+                <UserRound size={17} /> Profile <span className="tb-soon">Soon</span>
+              </button>
+              <button type="button" className="tb-menu-item" role="menuitem" disabled>
+                <Settings size={17} /> Settings and accessibility <span className="tb-soon">Soon</span>
+              </button>
+              <hr />
+              <button id="logout-btn" type="button" className="tb-menu-item tb-menu-item--danger" role="menuitem" onClick={onLogout}>
+                <LogOut size={17} /> Sign out
+              </button>
+            </div>
+          )}
         </div>
       </div>
-    </nav>
+    </header>
   );
 };
 

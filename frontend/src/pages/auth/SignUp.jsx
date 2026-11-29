@@ -96,7 +96,7 @@ const SignUp = ({ onSuccess, onBack, onSwitch }) => {
     setStatus('loading');
     timers.current.push(
       setTimeout(() => setStatus('done'), 1000),
-      setTimeout(() => onSuccess(), 1600)
+      setTimeout(() => onSuccess({ name: values.name.trim(), email: values.email.trim(), role: values.role }), 1600)
     );
   };
 

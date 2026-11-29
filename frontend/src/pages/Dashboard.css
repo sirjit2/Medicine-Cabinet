@@ -1,0 +1,201 @@
+/* ══════════════════════════════════════════════════════════════
+   Dashboard — same teal theme as the landing and auth pages
+   ══════════════════════════════════════════════════════════════ */
+
+.db { display: grid; gap: 24px; animation: db-in 0.5s var(--ease-out) both; }
+
+/* ───────── Header ───────── */
+.db-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; flex-wrap: wrap; }
+.db-date { font-size: 0.82rem; font-weight: 600; color: var(--accent); margin-bottom: 4px; }
+.db-head h2 { font-size: clamp(1.6rem, 2.4vw, 2rem); font-weight: 800; letter-spacing: -0.03em; color: var(--text-primary); }
+.db-sub { margin-top: 6px; font-size: 0.98rem; color: var(--text-secondary); }
+.db-head-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+
+/* ───────── Buttons ───────── */
+.db-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+  height: 40px; padding: 0 16px; border-radius: 11px; border: 1px solid transparent;
+  font: inherit; font-size: 0.88rem; font-weight: 600; cursor: pointer; white-space: nowrap;
+  transition: background 0.15s, border-color 0.15s, color 0.15s, transform 0.2s var(--ease-out);
+}
+.db-btn--primary { background: var(--accent); color: #fff; }
+.db-btn--primary:hover { background: var(--accent-hover); }
+.db-btn--ghost { background: #fff; border-color: var(--border-color); color: var(--text-secondary); }
+.db-btn--ghost:hover { border-color: var(--accent); color: var(--accent); }
+.db-btn--soft { height: 36px; padding: 0 14px; background: var(--pill-bg); color: var(--accent); }
+.db-btn--soft:hover { background: #d4ece6; }
+.db-btn--take { height: 34px; padding: 0 14px; background: var(--accent); color: #fff; border-radius: 10px; }
+.db-btn--take:hover { background: var(--accent-hover); transform: translateY(-1px); }
+.db-btn--icon { width: 34px; height: 34px; padding: 0; border-radius: 10px; background: #fff; border-color: var(--border-color); color: var(--text-muted); }
+.db-btn--icon:hover { border-color: var(--border-color-hover); color: var(--text-primary); }
+.db-btn--text { height: 34px; padding: 0 10px; background: none; color: var(--text-muted); font-weight: 500; }
+.db-btn--text:hover { background: var(--bg-primary); color: var(--text-primary); }
+.db-link { background: none; border: none; padding: 6px 8px; margin: -6px -8px; border-radius: 8px; font: inherit; font-size: 0.85rem; font-weight: 600; color: var(--accent); cursor: pointer; white-space: nowrap; }
+.db-link:hover { background: var(--pill-bg); }
+
+/* ───────── KPI tiles ───────── */
+.db-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+.db-kpi {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 6px; min-width: 0;
+  padding: 20px 22px; background: #fff; border: 1px solid var(--border-color); border-radius: 18px;
+  font: inherit; text-align: left; cursor: pointer;
+  transition: border-color 0.2s, box-shadow 0.25s, transform 0.25s var(--ease-out);
+}
+.db-kpi:hover { border-color: var(--border-color-hover); box-shadow: var(--shadow-md); transform: translateY(-2px); }
+.db-kpi-label { display: inline-flex; align-items: center; gap: 7px; font-size: 0.82rem; font-weight: 600; color: var(--text-secondary); }
+.db-kpi-label svg { color: var(--accent); }
+.db-kpi-value { font-size: 2rem; font-weight: 800; letter-spacing: -0.03em; color: var(--text-primary); line-height: 1.15; font-variant-numeric: tabular-nums; }
+.db-kpi-value small { font-size: 0.95rem; font-weight: 600; color: var(--text-muted); letter-spacing: 0; }
+.db-kpi-bar { width: 100%; height: 6px; border-radius: 999px; background: var(--bg-secondary); overflow: hidden; }
+.db-kpi-bar i { display: block; height: 100%; border-radius: 999px; background: var(--accent); transition: width 0.6s var(--ease-out); }
+.db-kpi-foot { font-size: 0.8rem; color: var(--text-muted); }
+.db-kpi-foot em, .t-warn, .t-ok { font-style: normal; font-weight: 600; }
+.t-warn { color: var(--warning); }
+.t-ok { color: var(--success); }
+
+/* ───────── Grid & cards ───────── */
+.db-grid { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+.db-col, .db-side { display: grid; gap: 20px; min-width: 0; }
+.db-card { background: #fff; border: 1px solid var(--border-color); border-radius: 20px; padding: 22px 24px; min-width: 0; }
+.db-card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+.db-card-head h3 { font-size: 1.05rem; font-weight: 700; letter-spacing: -0.01em; color: var(--text-primary); }
+.db-card-head p { font-size: 0.82rem; color: var(--text-muted); margin-top: 2px; }
+.db-muted { font-size: 0.86rem; color: var(--text-muted); }
+.db-pad { padding: 8px 0; }
+
+/* ───────── Schedule ───────── */
+.db-schedule { scroll-margin-top: calc(var(--nav-height) + 16px); }
+.db-part + .db-part { margin-top: 18px; }
+.db-part-h { display: flex; align-items: center; gap: 6px; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-muted); margin-bottom: 6px; }
+.db-doses { list-style: none; display: grid; gap: 8px; }
+.db-dose {
+  display: grid; grid-template-columns: 76px 4px minmax(0, 1fr) auto auto; align-items: center; gap: 14px;
+  padding: 12px 12px 12px 14px; border-radius: 14px; border: 1px solid var(--border-color); background: #fff;
+  transition: background 0.2s, border-color 0.2s;
+}
+.db-dose:hover { border-color: var(--border-color-hover); }
+.db-dose.is-late { border-color: #f1d4a4; background: #fffaf1; }
+.db-dose.is-due { border-color: rgba(15, 123, 108, 0.35); background: #f6fbfa; }
+.db-dose.is-taken, .db-dose.is-skipped { background: var(--bg-primary); }
+.db-dose.is-taken .db-dose-main strong, .db-dose.is-skipped .db-dose-main strong { color: var(--text-secondary); }
+.db-dose-time { font-size: 0.86rem; font-weight: 600; color: var(--text-primary); font-variant-numeric: tabular-nums; }
+.db-dose-swatch { width: 4px; height: 32px; border-radius: 4px; }
+.db-dose-main strong { display: block; font-size: 0.95rem; font-weight: 600; color: var(--text-primary); }
+.db-dose-main strong span { font-weight: 500; color: var(--text-muted); }
+.db-dose-main p { font-size: 0.8rem; color: var(--text-muted); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.db-dose-actions { display: flex; align-items: center; gap: 6px; justify-content: flex-end; min-width: 120px; }
+
+.db-pill { display: inline-flex; align-items: center; gap: 5px; height: 26px; padding: 0 10px; border-radius: 999px; font-size: 0.74rem; font-weight: 600; white-space: nowrap; }
+.db-pill--ok { background: var(--success-bg); color: var(--success); }
+.db-pill--warn { background: var(--warning-bg); color: var(--warning); }
+.db-pill--due { background: var(--pill-bg); color: var(--accent); }
+.db-pill--muted { background: var(--bg-secondary); color: var(--text-muted); }
+.db-pill--neutral { background: transparent; color: var(--text-muted); border: 1px solid var(--border-color); }
+
+.db-empty, .db-allclear { display: grid; justify-items: center; gap: 10px; padding: 32px 16px; text-align: center; color: var(--text-muted); }
+.db-allclear { padding: 20px 16px; color: var(--success); }
+.db-empty p, .db-allclear p { font-size: 0.9rem; color: var(--text-secondary); }
+
+/* ───────── Alerts ───────── */
+.db-alerts { list-style: none; display: grid; gap: 8px; }
+.db-alert { width: 100%; display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 14px; border: 1px solid var(--border-color); background: #fff; font: inherit; text-align: left; cursor: pointer; transition: border-color 0.15s, background 0.15s; }
+.db-alert:hover { border-color: var(--border-color-hover); background: var(--bg-primary); }
+.db-alert-ic { width: 36px; height: 36px; border-radius: 10px; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; }
+.db-alert-body { flex: 1; min-width: 0; }
+.db-alert-body strong { display: block; font-size: 0.88rem; color: var(--text-primary); }
+.db-alert-body span { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: 0.78rem; line-height: 1.45; color: var(--text-muted); margin-top: 2px; }
+.db-alert-go { display: inline-flex; align-items: center; gap: 4px; font-size: 0.78rem; font-weight: 600; color: var(--accent); white-space: nowrap; }
+
+/* ───────── Supply ───────── */
+.db-supply { list-style: none; display: grid; gap: 14px; }
+.db-supply-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; font-size: 0.86rem; }
+.db-supply-row span { display: inline-flex; align-items: center; gap: 8px; color: var(--text-primary); font-weight: 500; }
+.db-supply-row span i { width: 8px; height: 8px; border-radius: 50%; }
+.db-supply-row strong { font-size: 0.82rem; font-weight: 600; color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+.db-meter { display: block; height: 6px; border-radius: 999px; background: var(--bg-secondary); overflow: hidden; }
+.db-meter i { display: block; height: 100%; border-radius: 999px; background: var(--accent); transition: width 0.5s var(--ease-out); }
+.db-meter.is-low i { background: #d98a0b; }
+
+/* ───────── Adherence chart ───────── */
+.db-chart { position: relative; height: 200px; padding-left: 38px; }
+.db-chart-grid { position: absolute; inset: 0 0 26px 38px; display: flex; flex-direction: column; justify-content: space-between; pointer-events: none; }
+.db-chart-grid span { position: relative; border-top: 1px solid var(--border-color); }
+.db-chart-grid span:last-child { border-top-color: var(--border-color-hover); }
+.db-chart-grid span::before { content: attr(data-v); position: absolute; left: -38px; top: -8px; width: 30px; text-align: right; font-size: 0.68rem; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+.db-bars { position: relative; height: 100%; display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; }
+.db-bar-col { position: relative; display: flex; flex-direction: column; align-items: center; outline: none; border-radius: 8px; }
+.db-bar-track { position: relative; flex: 1; width: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; }
+.db-bar { width: 100%; max-width: 28px; border-radius: 4px 4px 0 0; background: var(--accent); transform-origin: bottom; animation: db-grow 0.7s var(--ease-out) both; transition: filter 0.15s; }
+.db-bar-col.is-today .db-bar { background: #5fbfae; }
+.db-bar-val { font-size: 0.7rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 4px; font-variant-numeric: tabular-nums; }
+.db-bar-l { height: 26px; display: flex; align-items: flex-end; font-size: 0.74rem; color: var(--text-muted); }
+.db-bar-col.is-today .db-bar-l { color: var(--text-primary); font-weight: 600; }
+.db-bar-col:hover .db-bar, .db-bar-col:focus-visible .db-bar { filter: brightness(0.88); }
+.db-bar-col:focus-visible { box-shadow: 0 0 0 2px var(--accent); }
+.db-tip {
+  position: absolute; bottom: calc(100% - 20px); left: 50%; z-index: 5; transform: translate(-50%, 4px);
+  width: max-content; max-width: 190px; padding: 8px 10px; border-radius: 10px;
+  background: var(--text-primary); color: #fff; font-size: 0.74rem; line-height: 1.4;
+  opacity: 0; pointer-events: none; transition: opacity 0.15s, transform 0.15s;
+}
+.db-tip strong { display: block; font-size: 0.76rem; margin-bottom: 2px; }
+.db-bar-col:hover .db-tip, .db-bar-col:focus-visible .db-tip { opacity: 1; transform: translate(-50%, 0); }
+.db-bar-col:first-child .db-tip { left: 0; transform: translate(0, 4px); }
+.db-bar-col:first-child:hover .db-tip, .db-bar-col:first-child:focus-visible .db-tip { transform: none; }
+.db-bar-col:last-child .db-tip { left: auto; right: 0; transform: translate(0, 4px); }
+.db-bar-col:last-child:hover .db-tip, .db-bar-col:last-child:focus-visible .db-tip { transform: none; }
+
+/* ───────── Side effects ───────── */
+.db-effects { list-style: none; display: grid; }
+.db-effects li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--border-color); }
+.db-effects li:first-child { padding-top: 0; }
+.db-effect-main { min-width: 0; }
+.db-effect-main strong { display: block; font-size: 0.92rem; color: var(--text-primary); }
+.db-effect-main span { display: block; font-size: 0.78rem; color: var(--text-muted); margin-top: 2px; }
+.db-sev { display: grid; justify-items: end; gap: 4px; flex-shrink: 0; }
+.db-sev-dots { display: flex; gap: 3px; }
+.db-sev-dots i { width: 14px; height: 6px; border-radius: 999px; background: var(--bg-secondary); }
+.db-sev-dots i.on.slo { background: #7cc4a8; }
+.db-sev-dots i.on.smid { background: #e0a43a; }
+.db-sev-dots i.on.shi { background: #d0574f; }
+.db-sev-l { font-size: 0.72rem; color: var(--text-muted); }
+.db-footnote { margin-top: 14px; font-size: 0.76rem; line-height: 1.5; color: var(--text-muted); }
+
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+
+@keyframes db-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes db-grow { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+
+/* ───────── Responsive ───────── */
+@media (max-width: 1200px) {
+  .db-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 1024px) {
+  .db-grid { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 640px) {
+  .db { gap: 18px; }
+  .db-head-actions { width: 100%; }
+  .db-head-actions .db-btn { flex: 1; }
+  .db-kpis { gap: 10px; }
+  .db-kpi { padding: 16px; border-radius: 16px; }
+  .db-kpi-value { font-size: 1.6rem; }
+  .db-kpi-label { font-size: 0.76rem; }
+  .db-card { padding: 18px 16px; border-radius: 18px; }
+  .db-card-head { flex-wrap: wrap; }
+  .db-dose { grid-template-columns: 4px minmax(0, 1fr) auto; grid-template-areas: 'sw main actions' 'sw time pill'; gap: 6px 12px; padding: 12px; }
+  .db-dose-swatch { grid-area: sw; height: 100%; }
+  .db-dose-main { grid-area: main; }
+  .db-dose-actions { grid-area: actions; min-width: 0; }
+  .db-dose-time { grid-area: time; align-self: center; font-size: 0.78rem; font-weight: 500; color: var(--text-muted); }
+  .db-dose .db-pill { grid-area: pill; justify-self: end; height: 22px; font-size: 0.7rem; }
+  .db-dose-main p { display: none; }
+  .db-alert-go { display: none; }
+}
+@media (max-width: 340px) {
+  .db-kpis { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .db, .db-bar { animation: none; }
+}

@@ -11,25 +11,45 @@
   flex: 1;
   display: flex;
   flex-direction: column;
-  transition: margin-left var(--transition-slow);
   min-width: 0;
+  margin-left: var(--sidebar-w);
+  transition: margin-left 0.3s var(--ease-out);
 }
 
-.app-main.sidebar-open {
-  margin-left: 260px;
-}
-
-.app-main.sidebar-closed {
-  margin-left: 72px;
+.app-layout.is-collapsed .app-main {
+  margin-left: var(--sidebar-w-mini);
 }
 
 .app-content {
   flex: 1;
-  padding: 28px 32px;
-  margin-top: var(--nav-height);
-  background: var(--bg-primary);
-  min-height: calc(100vh - var(--nav-height));
+  width: 100%;
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 28px 32px 48px;
 }
+
+.app-scrim {
+  display: none;
+}
+
+@media (max-width: 900px) {
+  .app-main,
+  .app-layout.is-collapsed .app-main {
+    margin-left: 0;
+  }
+  .app-content {
+    padding: 20px 16px 40px;
+  }
+  .app-scrim {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 55;
+    background: rgba(18, 48, 47, 0.35);
+    animation: fadeIn 0.2s ease;
+  }
+}
+
 
 /* ============================
    Page Sections
@@ -110,7 +130,7 @@
 .stat-value {
   font-size: 1.75rem;
   font-weight: 800;
-  font-family: 'Outfit', sans-serif;
+  font-family: inherit;
   color: var(--text-primary);
   line-height: 1;
 }
@@ -156,18 +176,11 @@
   .content-grid.main-side {
     grid-template-columns: 1fr;
   }
-  .app-main.sidebar-open {
-    margin-left: 72px;
-  }
 }
 
 @media (max-width: 768px) {
   .app-content {
     padding: 16px;
-  }
-  .app-main.sidebar-open,
-  .app-main.sidebar-closed {
-    margin-left: 0;
   }
 }
 

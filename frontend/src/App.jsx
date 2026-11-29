@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { AppContext } from './context/AppContext';
 import Navbar from './components/Navbar';
 import Sidebar from './components/Sidebar';
@@ -12,6 +12,8 @@ import LandingPage from './pages/LandingPage';
 import SignIn from './pages/auth/SignIn';
 import SignUp from './pages/auth/SignUp';
 import Toast from './components/Toast';
+import MedicationForm from './components/MedicationForm';
+import { seedDoseLog, dateKey, daysAgo } from './lib/schedule';
 import './App.css';
 
 function App() {
@@ -19,6 +21,10 @@ function App() {
   const [authView, setAuthView] = useState('landing'); // 'landing' | 'login' | 'register'
   const [activePage, setActivePage] = useState('dashboard');
   const [sidebarOpen, setSidebarOpen] = useState(true);
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
+  const [user, setUser] = useState(null);
+  // Add / edit medication dialog: null = closed, { med } = open (med undefined when adding)
+  const [medForm, setMedForm] = useState(null);
   const [toasts, setToasts] = useState([]);
   const [medications, setMedications] = useState([
     {
@@ -30,8 +36,10 @@ function App() {
       endDate: '',
       doctor: 'Dr. Sarah Chen',
       category: 'Diabetes',
-      color: '#06b6d4',
+      color: '#0f7b6c',
       notes: 'Take with meals to reduce stomach upset',
+      times: ['08:00', '20:00'],
+      stock: 46,
       active: true,
     },
     {
@@ -43,8 +51,10 @@ function App() {
       endDate: '',
       doctor: 'Dr. James Wilson',
       category: 'Blood Pressure',
-      color: '#10b981',
+      color: '#2563eb',
       notes: 'Take in the morning',
+      times: ['09:00'],
+      stock: 5,
       active: true,
     },
     {
@@ -56,8 +66,10 @@ function App() {
       endDate: '',
       doctor: 'Self',
       category: 'Supplement',
-      color: '#f59e0b',
+      color: '#d97706',
       notes: '',
+      times: ['09:00'],
+      stock: 84,
       active: true,
     },
     {
@@ -69,23 +81,36 @@ function App() {
       endDate: '',
       doctor: 'Dr. Sarah Chen',
       category: 'Cholesterol',
-      color: '#8b5cf6',
+      color: '#7c3aed',
       notes: 'Take at bedtime for best results',
+      times: ['21:00'],
+      stock: 18,
       active: true,
     },
   ]);
 
   const [sideEffects, setSideEffects] = useState([
-    { id: 1, date: '2024-06-10', symptom: 'Nausea', severity: 3, linkedMeds: [1], notes: 'Happened after morning dose' },
-    { id: 2, date: '2024-06-12', symptom: 'Dizziness', severity: 2, linkedMeds: [2], notes: 'Mild, resolved after an hour' },
-    { id: 3, date: '2024-06-15', symptom: 'Fatigue', severity: 4, linkedMeds: [1, 4], notes: 'Very tired mid-afternoon' },
-    { id: 4, date: '2024-06-18', symptom: 'Headache', severity: 2, linkedMeds: [2], notes: '' },
+    { id: 1, date: dateKey(daysAgo(9)), symptom: 'Nausea', severity: 3, linkedMeds: [1], notes: 'Happened after morning dose' },
+    { id: 2, date: dateKey(daysAgo(6)), symptom: 'Dizziness', severity: 2, linkedMeds: [2], notes: 'Mild, resolved after an hour' },
+    { id: 3, date: dateKey(daysAgo(3)), symptom: 'Fatigue', severity: 4, linkedMeds: [1, 4], notes: 'Very tired mid-afternoon' },
+    { id: 4, date: dateKey(daysAgo(1)), symptom: 'Headache', severity: 2, linkedMeds: [2], notes: '' },
   ]);
+
+  // Dose log: { 'YYYY-MM-DD|medId|HH:MM': { status: 'taken' | 'skipped', lateBy } }
+  // Seeded with a week of example history until there is a backend.
+  const [doseLog, setDoseLog] = useState(() => seedDoseLog(medications));
 
   // Always start a new auth view at the top of the page
   useEffect(() => {
     window.scrollTo(0, 0);
   }, [authView]);
+
+  // Changing page closes the mobile drawer and starts at the top
+  const navigate = (page) => {
+    setActivePage(page);
+    setMobileNavOpen(false);
+    window.scrollTo(0, 0);
+  };
 
   const addToast = (message, type = 'success') => {
     const id = Date.now();
@@ -95,11 +120,46 @@ function App() {
     }, 3500);
   };
 
+  /** No backend yet: build a display name from whatever the auth form gave us. */
+  const signIn = ({ name, email, role } = {}) => {
+    const fallback = email ? email.split('@')[0].replace(/[._-]+/g, ' ') : 'there';
+    const displayName = (name || fallback).trim().replace(/\b\w/g, (c) => c.toUpperCase());
+    setUser({ name: displayName, email: email || '', role: role || 'patient' });
+    setActivePage('dashboard');
+    setIsLoggedIn(true);
+    setAuthView('landing');
+  };
+
+  const openMedForm = (med) => setMedForm({ med });
+  const closeMedForm = useCallback(() => setMedForm(null), []);
+
+  const saveMedication = (data) => {
+    const editing = medForm?.med;
+    if (editing) {
+      setMedications((list) => list.map((m) => (m.id === editing.id ? { ...m, ...data, id: editing.id } : m)));
+      addToast(`${data.name} updated`);
+    } else {
+      setMedications((list) => [...list, { ...data, id: Date.now(), active: true }]);
+      addToast(`${data.name} added to your cabinet`);
+      navigate('medications');
+    }
+    setMedForm(null);
+  };
+
+  const signOut = () => {
+    setIsLoggedIn(false);
+    setUser(null);
+  };
+
   const appContextValue = {
+    user,
     medications, setMedications,
     sideEffects, setSideEffects,
-    activePage, setActivePage,
+    doseLog, setDoseLog,
+    activePage, setActivePage: navigate,
     sidebarOpen, setSidebarOpen,
+    mobileNavOpen, setMobileNavOpen,
+    openMedForm,
     addToast,
   };
 
@@ -120,14 +180,14 @@ function App() {
       <AppContext.Provider value={appContextValue}>
         {authView === 'login' && (
           <SignIn
-            onSuccess={() => { setIsLoggedIn(true); setAuthView('landing'); }}
+            onSuccess={signIn}
             onBack={() => setAuthView('landing')}
             onSwitch={() => setAuthView('register')}
           />
         )}
         {authView === 'register' && (
           <SignUp
-            onSuccess={() => { setIsLoggedIn(true); setAuthView('landing'); }}
+            onSuccess={signIn}
             onBack={() => setAuthView('landing')}
             onSwitch={() => setAuthView('login')}
           />
@@ -145,15 +205,27 @@ function App() {
 
   return (
     <AppContext.Provider value={appContextValue}>
-      <div className="app-layout">
+      <div className={`app-layout ${sidebarOpen ? 'is-expanded' : 'is-collapsed'}`}>
         <Sidebar />
-        <div className={`app-main ${sidebarOpen ? 'sidebar-open' : 'sidebar-closed'}`}>
-          <Navbar onLogout={() => setIsLoggedIn(false)} />
-          <main className="app-content">
+        {mobileNavOpen && (
+          <div className="app-scrim" onClick={() => setMobileNavOpen(false)} aria-hidden="true" />
+        )}
+        <div className="app-main">
+          <Navbar onLogout={signOut} />
+          <main className="app-content" id="main">
             {renderPage()}
           </main>
         </div>
       </div>
+      {medForm && (
+        <MedicationForm
+          key={medForm.med?.id ?? 'new'}
+          medication={medForm.med}
+          existingCount={medications.length}
+          onSave={saveMedication}
+          onClose={closeMedForm}
+        />
+      )}
       <Toast toasts={toasts} />
     </AppContext.Provider>
   );

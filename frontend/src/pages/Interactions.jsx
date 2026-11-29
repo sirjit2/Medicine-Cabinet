@@ -1,29 +1,7 @@
 import React, { useState } from 'react';
 import { useApp } from '../context/AppContext';
+import { INTERACTIONS as MOCK_INTERACTIONS } from '../data/interactions';
 
-const MOCK_INTERACTIONS = [
-  {
-    drug1: 'Metformin', drug2: 'Lisinopril',
-    severity: 'moderate',
-    description: 'Both medications can lower blood pressure. Monitor for excessive hypotension. This combination is often prescribed together but requires monitoring.',
-    recommendation: 'Monitor blood pressure regularly. Contact doctor if you experience dizziness or lightheadedness.',
-    source: 'OpenFDA',
-  },
-  {
-    drug1: 'Atorvastatin', drug2: 'Vitamin D3',
-    severity: 'mild',
-    description: 'No clinically significant interaction. Vitamin D may slightly affect cholesterol metabolism.',
-    recommendation: 'No action required. Continue as prescribed.',
-    source: 'RxNorm',
-  },
-  {
-    drug1: 'Lisinopril', drug2: 'Atorvastatin',
-    severity: 'none',
-    description: 'No known significant interaction between these medications.',
-    recommendation: 'Continue as prescribed.',
-    source: 'OpenFDA',
-  },
-];
 
 const severityConfig = {
   severe: { color: '#f87171', bg: 'var(--danger-bg)', border: 'rgba(248,113,113,0.3)', icon: '🚨', label: 'Severe' },

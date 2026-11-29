@@ -41,3 +41,13 @@
   flex: 1;
   line-height: 1.4;
 }
+
+.toast-success .toast-icon { color: var(--success); }
+.toast-error .toast-icon { color: var(--danger); }
+.toast-warning .toast-icon { color: var(--warning); }
+.toast-info .toast-icon { color: var(--accent); }
+
+@media (max-width: 640px) {
+  .toast-container { left: 16px; right: 16px; bottom: 16px; }
+  .toast-item { min-width: 0; max-width: none; }
+}

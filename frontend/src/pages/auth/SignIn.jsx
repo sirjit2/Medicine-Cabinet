@@ -50,7 +50,7 @@ const SignIn = ({ onSuccess, onBack, onSwitch }) => {
     setStatus('loading');
     timers.current.push(
       setTimeout(() => setStatus('done'), 900),
-      setTimeout(() => onSuccess(), 1500)
+      setTimeout(() => onSuccess({ email: values.email.trim() }), 1500)
     );
   };
 

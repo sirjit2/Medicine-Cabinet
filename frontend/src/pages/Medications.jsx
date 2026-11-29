@@ -1,295 +1,218 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
+import {
+  Pill, Search, Pencil, Trash2, Clock, Stethoscope, CalendarDays, Package,
+  StickyNote, Pause, Play, Plus, X, AlertTriangle,
+} from 'lucide-react';
 import { useApp } from '../context/AppContext';
+import { CATEGORIES } from '../data/categories';
+import { doseTimes, daysOfSupply, formatTime, REFILL_WARN_DAYS } from '../lib/schedule';
+import './Medications.css';
 
-const CATEGORIES = ['All', 'Diabetes', 'Blood Pressure', 'Cholesterol', 'Supplement', 'Other'];
-const COLORS = ['#06b6d4', '#10b981', '#8b5cf6', '#f59e0b', '#f87171', '#60a5fa', '#34d399'];
+const STATUS_TABS = [
+  { id: 'active', label: 'Active' },
+  { id: 'paused', label: 'Paused' },
+  { id: 'all', label: 'All' },
+];
 
-const emptyForm = {
-  name: '', dosage: '', frequency: '', startDate: '', endDate: '',
-  doctor: '', category: 'Other', color: '#06b6d4', notes: '', active: true,
-};
+const formatDate = (iso) => (iso
+  ? new Date(`${iso}T00:00`).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })
+  : 'Not set');
 
 const Medications = () => {
-  const { medications, setMedications, addToast } = useApp();
-  const [filter, setFilter] = useState('All');
+  const { medications, setMedications, addToast, openMedForm } = useApp();
+  const [status, setStatus] = useState('active');
+  const [category, setCategory] = useState('All');
   const [search, setSearch] = useState('');
-  const [showModal, setShowModal] = useState(false);
-  const [editingId, setEditingId] = useState(null);
-  const [form, setForm] = useState(emptyForm);
   const [deleteId, setDeleteId] = useState(null);
 
-  const filtered = medications.filter(m => {
-    const matchCat = filter === 'All' || m.category === filter;
-    const matchSearch = m.name.toLowerCase().includes(search.toLowerCase()) ||
-      m.doctor.toLowerCase().includes(search.toLowerCase());
-    return matchCat && matchSearch;
-  });
-
-  const openAdd = () => {
-    setForm(emptyForm);
-    setEditingId(null);
-    setShowModal(true);
+  const counts = {
+    active: medications.filter((m) => m.active).length,
+    paused: medications.filter((m) => !m.active).length,
+    all: medications.length,
   };
 
-  const openEdit = (med) => {
-    setForm({ ...med });
-    setEditingId(med.id);
-    setShowModal(true);
+  const q = search.trim().toLowerCase();
+  const filtered = medications.filter((m) => (
+    (status === 'all' || (status === 'active' ? m.active : !m.active))
+    && (category === 'All' || m.category === category)
+    && (!q || `${m.name} ${m.doctor} ${m.category}`.toLowerCase().includes(q))
+  ));
+
+  const usedCategories = CATEGORIES.filter((c) => medications.some((m) => m.category === c));
+  const toDelete = medications.find((m) => m.id === deleteId);
+
+  const toggleActive = (med) => {
+    setMedications((list) => list.map((m) => (m.id === med.id ? { ...m, active: !m.active } : m)));
+    addToast(`${med.name} ${med.active ? 'paused' : 'resumed'}`, 'info');
   };
 
-  const handleSave = () => {
-    if (!form.name.trim()) { addToast('Please enter a medication name.', 'error'); return; }
-    if (!form.dosage.trim()) { addToast('Please enter dosage.', 'error'); return; }
-
-    if (editingId) {
-      setMedications(prev => prev.map(m => m.id === editingId ? { ...form, id: editingId } : m));
-      addToast(`${form.name} updated successfully!`, 'success');
-    } else {
-      const newMed = { ...form, id: Date.now() };
-      setMedications(prev => [...prev, newMed]);
-      addToast(`${form.name} added to your cabinet!`, 'success');
-    }
-    setShowModal(false);
-  };
-
-  const handleDelete = (id) => {
-    const med = medications.find(m => m.id === id);
-    setMedications(prev => prev.filter(m => m.id !== id));
+  const confirmDelete = () => {
+    setMedications((list) => list.filter((m) => m.id !== deleteId));
+    addToast(`${toDelete?.name} removed`, 'warning');
     setDeleteId(null);
-    addToast(`${med?.name} removed.`, 'warning');
   };
 
-  const toggleActive = (id) => {
-    setMedications(prev => prev.map(m => m.id === id ? { ...m, active: !m.active } : m));
-  };
-
-  const FREQUENCIES = ['Once daily', 'Twice daily', 'Three times daily', 'Four times daily',
-    'Every 4 hours', 'Every 6 hours', 'Every 8 hours', 'Once weekly', 'As needed'];
+  const clearFilters = () => { setCategory('All'); setSearch(''); setStatus('all'); };
 
   return (
-    <div>
-      <div className="page-header" style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between' }}>
+    <div className="md">
+      <header className="md-head">
         <div>
-          <h2 className="page-title">My Medications</h2>
-          <p className="page-subtitle">{medications.filter(m => m.active).length} active · {medications.filter(m => !m.active).length} inactive</p>
+          <h2>Medications</h2>
+          <p>
+            {counts.active} active{counts.paused ? `, ${counts.paused} paused` : ''}.
+            {' '}Every medication you add is checked against the rest of your list.
+          </p>
         </div>
-        <button id="add-medication-btn" className="btn btn-primary" onClick={openAdd}>
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-          Add Medication
-        </button>
-      </div>
+      </header>
 
-      {/* Filters */}
-      <div style={{ display: 'flex', gap: '12px', marginBottom: '24px', flexWrap: 'wrap', alignItems: 'center' }}>
-        <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
-          {CATEGORIES.map(cat => (
+      {/* ───────── Toolbar ───────── */}
+      <div className="md-toolbar">
+        <div className="md-tabs" role="tablist" aria-label="Status">
+          {STATUS_TABS.map((t) => (
             <button
-              key={cat}
-              id={`filter-${cat.toLowerCase()}`}
-              className={`btn btn-sm ${filter === cat ? 'btn-primary' : 'btn-outline'}`}
-              onClick={() => setFilter(cat)}
+              key={t.id}
+              type="button"
+              role="tab"
+              aria-selected={status === t.id}
+              className={`md-tab ${status === t.id ? 'is-on' : ''}`}
+              onClick={() => setStatus(t.id)}
             >
-              {cat}
+              {t.label}
+              <span className="md-tab-n">{counts[t.id]}</span>
             </button>
           ))}
         </div>
-        <div style={{ flex: 1, minWidth: '200px' }}>
-          <div className="nav-search" style={{ width: '100%', maxWidth: '300px' }}>
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+
+        <div className="md-tools">
+          <label className="md-select">
+            <span className="sr-only">Category</span>
+            <select value={category} onChange={(e) => setCategory(e.target.value)}>
+              <option value="All">All categories</option>
+              {usedCategories.map((c) => <option key={c}>{c}</option>)}
+            </select>
+          </label>
+          <label className="md-search">
+            <Search size={16} />
             <input
               id="med-search-input"
-              className="nav-search-input"
-              type="text"
-              placeholder="Search medications..."
+              type="search"
+              placeholder="Search by name or doctor"
               value={search}
-              onChange={e => setSearch(e.target.value)}
-              style={{ width: '100%' }}
+              onChange={(e) => setSearch(e.target.value)}
             />
-          </div>
+          </label>
         </div>
       </div>
 
-      {/* Medications Grid */}
+      {/* ───────── Grid ───────── */}
       {filtered.length === 0 ? (
-        <div style={{ textAlign: 'center', padding: '60px', color: 'var(--text-muted)' }}>
-          <div style={{ fontSize: '3rem', marginBottom: '12px' }}>💊</div>
-          <div style={{ fontSize: '1rem', fontWeight: 600 }}>No medications found</div>
-          <div style={{ fontSize: '0.85rem', marginTop: '6px' }}>Try a different filter or add a new medication</div>
+        <div className="md-empty">
+          <span className="md-empty-ic"><Pill size={26} /></span>
+          {medications.length === 0 ? (
+            <>
+              <h3>Your cabinet is empty</h3>
+              <p>Add your first medication to start getting reminders and safety checks.</p>
+              <button type="button" className="md-btn md-btn--primary" onClick={() => openMedForm()}>
+                <Plus size={17} /> Add medication
+              </button>
+            </>
+          ) : (
+            <>
+              <h3>No medications match</h3>
+              <p>Try a different search or filter.</p>
+              <button type="button" className="md-btn md-btn--ghost" onClick={clearFilters}>
+                <X size={16} /> Clear filters
+              </button>
+            </>
+          )}
         </div>
       ) : (
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))', gap: '16px' }}>
-          {filtered.map((med, i) => (
-            <div key={med.id} className={`card animate-fade-up delay-${(i % 4) + 1}`} style={{ borderLeft: `3px solid ${med.color}`, opacity: med.active ? 1 : 0.65 }}>
-              {/* Card Header */}
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '14px' }}>
-                <div>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                    <div style={{ width: '10px', height: '10px', borderRadius: '50%', background: med.color }} />
-                    <h3 style={{ fontSize: '1rem', fontWeight: 800 }}>{med.name}</h3>
+        <ul className="md-grid">
+          {filtered.map((med) => {
+            const times = doseTimes(med);
+            const days = daysOfSupply(med);
+            const low = days !== null && days <= REFILL_WARN_DAYS;
+            return (
+              <li key={med.id} className={`md-card ${med.active ? '' : 'is-paused'}`}>
+                <div className="md-card-top">
+                  <span className="md-card-ic"><Pill size={20} /></span>
+                  <div className="md-card-title">
+                    <h3>{med.name}</h3>
+                    <p>{med.dosage} · {med.category}</p>
                   </div>
-                  <span className="badge badge-primary" style={{ marginTop: '6px', background: `${med.color}20`, color: med.color }}>
-                    {med.category}
+                  <div className="md-card-actions">
+                    <button type="button" className="md-icon-btn" onClick={() => openMedForm(med)} aria-label={`Edit ${med.name}`} title="Edit">
+                      <Pencil size={16} />
+                    </button>
+                    <button type="button" className="md-icon-btn md-icon-btn--danger" onClick={() => setDeleteId(med.id)} aria-label={`Remove ${med.name}`} title="Remove">
+                      <Trash2 size={16} />
+                    </button>
+                  </div>
+                </div>
+
+                <dl className="md-facts">
+                  <div>
+                    <dt><Clock size={15} /> Schedule</dt>
+                    <dd>
+                      {med.frequency}
+                      {times.length > 0 && <span>{times.map(formatTime).join(', ')}</span>}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt><Package size={15} /> Supply</dt>
+                    <dd className={low ? 'is-low' : ''}>
+                      {days === null ? 'Not tracked' : `${days} day${days === 1 ? '' : 's'} left`}
+                      {typeof med.stock === 'number' && <span>{med.stock} doses in stock</span>}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt><Stethoscope size={15} /> Prescribed by</dt>
+                    <dd>{med.doctor || 'Not specified'}</dd>
+                  </div>
+                  <div>
+                    <dt><CalendarDays size={15} /> Started</dt>
+                    <dd>{formatDate(med.startDate)}</dd>
+                  </div>
+                </dl>
+
+                {med.notes && (
+                  <p className="md-note"><StickyNote size={15} />{med.notes}</p>
+                )}
+
+                <div className="md-card-foot">
+                  <span className={`md-status ${med.active ? 'is-active' : ''}`}>
+                    <i aria-hidden="true" />{med.active ? 'Active' : 'Paused'}
                   </span>
-                </div>
-                <div style={{ display: 'flex', gap: '4px' }}>
-                  <button
-                    id={`edit-med-${med.id}`}
-                    className="btn btn-ghost btn-icon btn-sm"
-                    onClick={() => openEdit(med)}
-                    title="Edit"
-                  >
-                    ✏️
-                  </button>
-                  <button
-                    id={`delete-med-${med.id}`}
-                    className="btn btn-ghost btn-icon btn-sm"
-                    onClick={() => setDeleteId(med.id)}
-                    title="Delete"
-                  >
-                    🗑️
+                  {low && med.active && (
+                    <span className="md-refill"><AlertTriangle size={14} /> Refill soon</span>
+                  )}
+                  <button type="button" className="md-btn md-btn--ghost md-btn--sm" onClick={() => toggleActive(med)}>
+                    {med.active ? <><Pause size={15} /> Pause</> : <><Play size={15} /> Resume</>}
                   </button>
                 </div>
-              </div>
-
-              {/* Details */}
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '7px', fontSize: '0.85rem' }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                  <span style={{ color: 'var(--text-muted)' }}>Dosage</span>
-                  <span style={{ fontWeight: 600 }}>{med.dosage}</span>
-                </div>
-                <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                  <span style={{ color: 'var(--text-muted)' }}>Frequency</span>
-                  <span style={{ fontWeight: 600 }}>{med.frequency}</span>
-                </div>
-                <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                  <span style={{ color: 'var(--text-muted)' }}>Doctor</span>
-                  <span style={{ fontWeight: 600 }}>{med.doctor}</span>
-                </div>
-                <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                  <span style={{ color: 'var(--text-muted)' }}>Since</span>
-                  <span style={{ fontWeight: 600 }}>{med.startDate || '—'}</span>
-                </div>
-              </div>
-
-              {med.notes && (
-                <div style={{ marginTop: '12px', padding: '8px 12px', background: 'var(--bg-secondary)', borderRadius: 'var(--radius-sm)', fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
-                  📝 {med.notes}
-                </div>
-              )}
-
-              {/* Toggle Active */}
-              <div style={{ marginTop: '16px', paddingTop: '12px', borderTop: '1px solid var(--border-color)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>
-                  {med.active ? '✅ Active' : '⏸️ Inactive'}
-                </span>
-                <button
-                  id={`toggle-med-${med.id}`}
-                  className={`btn btn-sm ${med.active ? 'btn-outline' : 'btn-primary'}`}
-                  onClick={() => toggleActive(med.id)}
-                >
-                  {med.active ? 'Pause' : 'Activate'}
-                </button>
-              </div>
-            </div>
-          ))}
-        </div>
+              </li>
+            );
+          })}
+        </ul>
       )}
 
-      {/* Add/Edit Modal */}
-      {showModal && (
-        <div className="modal-overlay" onClick={() => setShowModal(false)}>
-          <div className="modal-box" onClick={e => e.stopPropagation()}>
-            <div className="modal-header">
-              <h3 className="modal-title">{editingId ? '✏️ Edit Medication' : '➕ Add Medication'}</h3>
-              <button className="btn btn-ghost btn-icon" onClick={() => setShowModal(false)}>✕</button>
-            </div>
-            <div className="modal-body">
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
-                <div className="input-group" style={{ gridColumn: '1 / -1' }}>
-                  <label className="input-label" htmlFor="form-name">Medication Name *</label>
-                  <input id="form-name" className="input" type="text" placeholder="e.g. Metformin" value={form.name} onChange={e => setForm(f => ({...f, name: e.target.value}))} />
-                </div>
-                <div className="input-group">
-                  <label className="input-label" htmlFor="form-dosage">Dosage *</label>
-                  <input id="form-dosage" className="input" type="text" placeholder="e.g. 500mg" value={form.dosage} onChange={e => setForm(f => ({...f, dosage: e.target.value}))} />
-                </div>
-                <div className="input-group">
-                  <label className="input-label" htmlFor="form-frequency">Frequency</label>
-                  <select id="form-frequency" className="select" value={form.frequency} onChange={e => setForm(f => ({...f, frequency: e.target.value}))}>
-                    <option value="">Select frequency</option>
-                    {FREQUENCIES.map(fr => <option key={fr} value={fr}>{fr}</option>)}
-                  </select>
-                </div>
-                <div className="input-group">
-                  <label className="input-label" htmlFor="form-startdate">Start Date</label>
-                  <input id="form-startdate" className="input" type="date" value={form.startDate} onChange={e => setForm(f => ({...f, startDate: e.target.value}))} />
-                </div>
-                <div className="input-group">
-                  <label className="input-label" htmlFor="form-enddate">End Date (optional)</label>
-                  <input id="form-enddate" className="input" type="date" value={form.endDate} onChange={e => setForm(f => ({...f, endDate: e.target.value}))} />
-                </div>
-                <div className="input-group">
-                  <label className="input-label" htmlFor="form-doctor">Prescribing Doctor</label>
-                  <input id="form-doctor" className="input" type="text" placeholder="e.g. Dr. Smith" value={form.doctor} onChange={e => setForm(f => ({...f, doctor: e.target.value}))} />
-                </div>
-                <div className="input-group">
-                  <label className="input-label" htmlFor="form-category">Category</label>
-                  <select id="form-category" className="select" value={form.category} onChange={e => setForm(f => ({...f, category: e.target.value}))}>
-                    {CATEGORIES.filter(c => c !== 'All').map(cat => <option key={cat} value={cat}>{cat}</option>)}
-                  </select>
-                </div>
-                <div className="input-group" style={{ gridColumn: '1 / -1' }}>
-                  <label className="input-label">Color Label</label>
-                  <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
-                    {COLORS.map(c => (
-                      <button
-                        key={c}
-                        type="button"
-                        style={{
-                          width: '28px', height: '28px', borderRadius: '50%', background: c,
-                          border: form.color === c ? '3px solid white' : '2px solid transparent',
-                          cursor: 'pointer', boxShadow: form.color === c ? `0 0 0 2px ${c}` : 'none',
-                          transition: 'all 0.15s',
-                        }}
-                        onClick={() => setForm(f => ({...f, color: c}))}
-                      />
-                    ))}
-                  </div>
-                </div>
-                <div className="input-group" style={{ gridColumn: '1 / -1' }}>
-                  <label className="input-label" htmlFor="form-notes">Notes</label>
-                  <textarea id="form-notes" className="input" rows={3} placeholder="Any special instructions or notes..." value={form.notes} onChange={e => setForm(f => ({...f, notes: e.target.value}))} style={{ resize: 'vertical' }} />
-                </div>
-              </div>
-            </div>
-            <div className="modal-footer">
-              <button className="btn btn-outline" onClick={() => setShowModal(false)}>Cancel</button>
-              <button id="save-medication-btn" className="btn btn-primary" onClick={handleSave}>
-                {editingId ? 'Save Changes' : 'Add Medication'}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Delete Confirm */}
-      {deleteId && (
-        <div className="modal-overlay" onClick={() => setDeleteId(null)}>
-          <div className="modal-box" style={{ maxWidth: '380px' }} onClick={e => e.stopPropagation()}>
-            <div className="modal-header">
-              <h3 className="modal-title">🗑️ Remove Medication</h3>
-              <button className="btn btn-ghost btn-icon" onClick={() => setDeleteId(null)}>✕</button>
-            </div>
-            <div className="modal-body">
-              <p style={{ color: 'var(--text-secondary)', fontSize: '0.9rem' }}>
-                Are you sure you want to remove <strong style={{ color: 'var(--text-primary)' }}>{medications.find(m => m.id === deleteId)?.name}</strong>?
-                This action cannot be undone.
+      {/* ───────── Delete confirm ───────── */}
+      {toDelete && (
+        <div className="mf-overlay" onMouseDown={(e) => e.target === e.currentTarget && setDeleteId(null)}>
+          <div className="mf md-confirm" role="alertdialog" aria-modal="true" aria-labelledby="md-del-h">
+            <div className="md-confirm-body">
+              <span className="md-confirm-ic"><Trash2 size={20} /></span>
+              <h2 id="md-del-h">Remove {toDelete.name}?</h2>
+              <p>
+                It will be taken off your schedule and out of future interaction checks.
+                If you've only stopped for a while, pause it instead to keep its history.
               </p>
             </div>
-            <div className="modal-footer">
-              <button className="btn btn-outline" onClick={() => setDeleteId(null)}>Cancel</button>
-              <button id="confirm-delete-btn" className="btn btn-danger" onClick={() => handleDelete(deleteId)}>Remove</button>
-            </div>
+            <footer className="mf-foot">
+              <button type="button" className="mf-btn mf-btn--ghost" onClick={() => setDeleteId(null)} autoFocus>Cancel</button>
+              <button id="confirm-delete-btn" type="button" className="mf-btn mf-btn--danger" onClick={confirmDelete}>Remove</button>
+            </footer>
           </div>
         </div>
       )}
