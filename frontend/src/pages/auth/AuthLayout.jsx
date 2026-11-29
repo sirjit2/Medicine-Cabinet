@@ -97,9 +97,12 @@ const AuthLayout = ({ mode, onBack, children }) => {
 
         <div className="au-card">{children}</div>
 
-        <p className="au-legal">
-          By continuing you agree to our <a href="#">Terms</a> and <a href="#">Privacy Policy</a>.
-        </p>
+        {/* Sign up asks for explicit consent with a checkbox, so skip the duplicate line there */}
+        {mode !== 'register' && (
+          <p className="au-legal">
+            By continuing you agree to our <a href="#">Terms</a> and <a href="#">Privacy Policy</a>.
+          </p>
+        )}
       </main>
     </div>
   );

@@ -159,17 +159,27 @@
 
 /* ───────── Responsive ───────── */
 @media (max-width: 960px) {
-  .au { grid-template-columns: 1fr; }
+  .au { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
   .au-brand { padding: 28px 24px 32px; gap: 24px; }
   .au-brand-body { margin-top: 12px; }
   .au-brand h2 { font-size: 1.8rem; }
   .au-preview, .au-brand-foot { display: none; }
-  .au-panel { padding: 72px 20px 40px; }
+  .au-panel { padding: 72px 20px 40px; justify-content: flex-start; }
   .au-back { top: 16px; left: 14px; }
 }
+/* Phones: the brand panel shrinks to a slim header bar so the form is visible straight away */
+@media (max-width: 640px) {
+  .au-brand { flex-direction: row; align-items: center; padding: 16px 20px; gap: 0; }
+  .au-brand-body, .au-glow, .au-grid { display: none; }
+  .au-panel { padding: 20px 16px 32px; }
+  .au-back { position: static; align-self: flex-start; margin: 0 0 12px -8px; }
+}
 @media (max-width: 480px) {
-  .au-card { padding: 32px 22px; border-radius: 20px; }
-  .au-points { display: none; }
+  .au-card { padding: 28px 20px; border-radius: 20px; }
+  .au-head { margin-bottom: 22px; }
+  .au-head h1 { font-size: 1.65rem; }
+  .au-role { padding: 12px 6px; font-size: 0.8rem; }
+  .au-input input { font-size: 16px; } /* below 16px, iOS Safari zooms the page on focus */
 }
 
 @media (prefers-reduced-motion: reduce) {

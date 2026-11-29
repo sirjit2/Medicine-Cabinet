@@ -32,10 +32,23 @@ const validate = (v) => {
   if (!v.email.trim()) e.email = 'Enter your email address.';
   else if (!EMAIL_RE.test(v.email.trim())) e.email = 'That email address doesn\'t look right.';
   if (v.password.length < 8) e.password = 'Use at least 8 characters.';
-  if (!v.confirm) e.confirm = 'Re-enter your password.';
-  else if (v.confirm !== v.password) e.confirm = 'Passwords don\'t match.';
   if (!v.terms) e.terms = 'Please accept the terms to continue.';
   return e;
+};
+
+/* Common email domain typos, e.g. "gmial.com" -> "gmail.com" */
+const DOMAIN_FIXES = {
+  'gmial.com': 'gmail.com', 'gmai.com': 'gmail.com', 'gamil.com': 'gmail.com', 'gmail.co': 'gmail.com',
+  'gmail.con': 'gmail.com', 'gmail.cm': 'gmail.com', 'gnail.com': 'gmail.com',
+  'yahooo.com': 'yahoo.com', 'yaho.com': 'yahoo.com', 'yahoo.con': 'yahoo.com',
+  'hotmial.com': 'hotmail.com', 'hotmai.com': 'hotmail.com', 'hotmail.con': 'hotmail.com',
+  'outlok.com': 'outlook.com', 'outlook.con': 'outlook.com', 'iclod.com': 'icloud.com', 'icloud.con': 'icloud.com',
+};
+const suggestEmail = (email) => {
+  const [user, domain] = email.trim().toLowerCase().split('@');
+  if (!user || !domain) return null;
+  const fix = DOMAIN_FIXES[domain];
+  return fix ? `${user}@${fix}` : null;
 };
 
 /**
@@ -45,7 +58,7 @@ const validate = (v) => {
  */
 const SignUp = ({ onSuccess, onBack, onSwitch }) => {
   const [values, setValues] = useState({
-    name: '', email: '', password: '', confirm: '', role: 'patient', terms: false,
+    name: '', email: '', password: '', role: 'patient', terms: false,
   });
   const [touched, setTouched] = useState({});
   const [status, setStatus] = useState('idle'); // idle | loading | done
@@ -60,6 +73,12 @@ const SignUp = ({ onSuccess, onBack, onSwitch }) => {
   const errors = validate(values);
   const show = (name) => (touched[name] ? errors[name] : undefined);
   const score = scorePassword(values.password);
+  const emailFix = touched.email && !errors.email ? suggestEmail(values.email) : null;
+  const meterLabel = !values.password
+    ? 'At least 8 characters. Longer, with numbers and symbols, is stronger.'
+    : score === 0
+      ? `Too short, ${8 - values.password.length} more character${8 - values.password.length === 1 ? '' : 's'}`
+      : STRENGTH_LABELS[score];
 
   const set = (name) => (e) => setValues((v) => ({ ...v, [name]: e.target.value }));
   const blur = (name) => () => setTouched((t) => ({ ...t, [name]: true }));
@@ -68,7 +87,7 @@ const SignUp = ({ onSuccess, onBack, onSwitch }) => {
     e.preventDefault();
     if (status !== 'idle') return;
 
-    setTouched({ name: true, email: true, password: true, confirm: true, terms: true });
+    setTouched({ name: true, email: true, password: true, terms: true });
     if (Object.keys(errors).length > 0) {
       setShake((n) => n + 1);
       return;
@@ -138,6 +157,19 @@ const SignUp = ({ onSuccess, onBack, onSwitch }) => {
           error={show('email')}
           placeholder="you@example.com"
           autoComplete="email"
+          hint={emailFix ? (
+            <>
+              Did you mean{' '}
+              <button
+                type="button"
+                className="au-link"
+                onClick={() => setValues((v) => ({ ...v, email: emailFix }))}
+              >
+                {emailFix}
+              </button>
+              ?
+            </>
+          ) : undefined}
           style={{ '--d': '160ms' }}
         />
 
@@ -156,27 +188,11 @@ const SignUp = ({ onSuccess, onBack, onSwitch }) => {
           />
           <div className={`au-meter s-${values.password ? score : 'none'}`} aria-live="polite">
             <span className="au-meter-bars" aria-hidden="true"><i /><i /><i /><i /></span>
-            <span className="au-meter-label">
-              {values.password ? STRENGTH_LABELS[score] : 'Use 12+ characters with a mix of letters, numbers and symbols'}
-            </span>
+            <span className="au-meter-label">{meterLabel}</span>
           </div>
         </div>
 
-        <AuthField
-          id="su-confirm"
-          label="Confirm password"
-          Icon={IconLock}
-          type="password"
-          value={values.confirm}
-          onChange={set('confirm')}
-          onBlur={blur('confirm')}
-          error={show('confirm')}
-          placeholder="Re-enter your password"
-          autoComplete="new-password"
-          style={{ '--d': '280ms' }}
-        />
-
-        <div style={{ '--d': '340ms' }}>
+        <div style={{ '--d': '280ms' }}>
           <label className="au-check">
             <input
               type="checkbox"

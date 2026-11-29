@@ -36,6 +36,7 @@ const I = {
   Download: icon(<><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="7 10 12 15 17 10" /><line x1="12" y1="15" x2="12" y2="3" /></>),
   Calendar: icon(<><rect x="3" y="4" width="18" height="18" rx="2" /><line x1="16" y1="2" x2="16" y2="6" /><line x1="8" y1="2" x2="8" y2="6" /><line x1="3" y1="10" x2="21" y2="10" /></>),
   Plus: icon(<><line x1="12" y1="5" x2="12" y2="19" /><line x1="5" y1="12" x2="19" y2="12" /></>, { strokeWidth: 2.2 }),
+  Menu: icon(<><line x1="4" y1="7" x2="20" y2="7" /><line x1="4" y1="12" x2="20" y2="12" /><line x1="4" y1="17" x2="20" y2="17" /></>, { strokeWidth: 2.2 }),
 };
 
 /* ═══════════════════════════════════════════════════════════════
@@ -295,6 +296,9 @@ const LandingPage = ({ onSignIn, onSignUp }) => {
   const [tab, setTab] = useState(0);
   const [tabPaused, setTabPaused] = useState(false);
   const [openFaq, setOpenFaq] = useState(0);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [tabHover, setTabHover] = useState(false);
+  const tabRefs = useRef([]);
 
   const active = useActiveSection(SECTION_IDS);
   useScrollReveal(rootRef);
@@ -317,16 +321,43 @@ const LandingPage = ({ onSignIn, onSignUp }) => {
     return () => clearInterval(id);
   }, []);
 
-  /* Showcase auto-advance (stops once the visitor interacts) */
+  /* Showcase auto-advance (holds while hovered, stops once the visitor interacts) */
   useEffect(() => {
-    if (tabPaused) return undefined;
+    if (tabPaused || tabHover) return undefined;
     const id = setInterval(() => setTab((t) => (t + 1) % SHOWCASE.length), 6000);
     return () => clearInterval(id);
-  }, [tabPaused]);
+  }, [tabPaused, tabHover]);
+
+  /* Mobile menu: close on Escape or when the viewport grows past the breakpoint */
+  useEffect(() => {
+    if (!menuOpen) return undefined;
+    const onKey = (e) => e.key === 'Escape' && setMenuOpen(false);
+    const mq = window.matchMedia('(min-width: 1025px)');
+    const onMq = (e) => e.matches && setMenuOpen(false);
+    window.addEventListener('keydown', onKey);
+    mq.addEventListener('change', onMq);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      mq.removeEventListener('change', onMq);
+    };
+  }, [menuOpen]);
 
   const openLogin = () => onSignIn();
   const openRegister = () => onSignUp();
   const pickTab = (i) => { setTab(i); setTabPaused(true); };
+
+  /* Arrow keys move between showcase tabs (WAI-ARIA tabs pattern) */
+  const onTabKey = (e) => {
+    const delta = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key];
+    let next;
+    if (delta) next = (tab + delta + SHOWCASE.length) % SHOWCASE.length;
+    else if (e.key === 'Home') next = 0;
+    else if (e.key === 'End') next = SHOWCASE.length - 1;
+    else return;
+    e.preventDefault();
+    pickTab(next);
+    tabRefs.current[next]?.focus();
+  };
 
   const trackPointer = (e) => {
     const r = e.currentTarget.getBoundingClientRect();
@@ -356,9 +387,39 @@ const LandingPage = ({ onSignIn, onSignUp }) => {
           <div className="lp-nav-r">
             <button id="nav-signin" className="nav-ghost-btn" onClick={openLogin}>Sign in</button>
             <button id="nav-cta" className="nav-cta-btn" onClick={openRegister}>Get started</button>
+            <button
+              type="button"
+              className={`nav-menu-btn ${menuOpen ? 'is-open' : ''}`}
+              aria-label={menuOpen ? 'Close menu' : 'Open menu'}
+              aria-expanded={menuOpen}
+              aria-controls="lp-mobile-menu"
+              onClick={() => setMenuOpen((o) => !o)}
+            >
+              {menuOpen ? <I.Cross width={20} height={20} /> : <I.Menu width={20} height={20} />}
+            </button>
+          </div>
+        </div>
+
+        <div id="lp-mobile-menu" className={`lp-mmenu ${menuOpen ? 'is-open' : ''}`} hidden={!menuOpen}>
+          <nav aria-label="Mobile">
+            {NAV_LINKS.map((l) => (
+              <a
+                key={l.id}
+                href={`#${l.id}`}
+                className={active === l.id ? 'is-active' : ''}
+                onClick={() => setMenuOpen(false)}
+              >
+                {l.label}
+              </a>
+            ))}
+          </nav>
+          <div className="lp-mmenu-actions">
+            <button className="btn-secondary" onClick={openLogin}>Sign in</button>
+            <button className="btn-primary" onClick={openRegister}>Get started</button>
           </div>
         </div>
       </header>
+      {menuOpen && <div className="lp-mmenu-scrim" onClick={() => setMenuOpen(false)} aria-hidden="true" />}
 
       {/* ───────────── HERO ───────────── */}
       <section className="lp-hero" id="top">
@@ -496,21 +557,34 @@ const LandingPage = ({ onSignIn, onSignUp }) => {
           </p>
 
           <div className="showcase" data-reveal>
-            <div className="sc-tabs" role="tablist">
+            <div
+              className="sc-tabs"
+              role="tablist"
+              aria-label="Product screens"
+              aria-orientation="vertical"
+              onMouseEnter={() => setTabHover(true)}
+              onMouseLeave={() => setTabHover(false)}
+            >
               {SHOWCASE.map((s, i) => (
                 <button
                   key={s.id}
+                  ref={(el) => { tabRefs.current[i] = el; }}
+                  id={`sc-tab-${s.id}`}
                   role="tab"
                   aria-selected={tab === i}
+                  aria-controls="sc-panel"
+                  tabIndex={tab === i ? 0 : -1}
                   className={`sc-tab ${tab === i ? 'is-on' : ''}`}
                   onClick={() => pickTab(i)}
+                  onKeyDown={onTabKey}
                 >
                   <span className="sc-tab-icon"><s.Icon width={20} height={20} /></span>
                   <span className="sc-tab-copy">
                     <strong>{s.title}</strong>
                     <span>{s.desc}</span>
                   </span>
-                  {tab === i && !tabPaused && <span className="sc-timer" key={`t-${tab}`} />}
+                  {/* Unmounts while hovered so it restarts in sync with the interval */}
+                  {tab === i && !tabPaused && !tabHover && <span className="sc-timer" key={`t-${tab}`} />}
                 </button>
               ))}
             </div>
@@ -518,7 +592,13 @@ const LandingPage = ({ onSignIn, onSignUp }) => {
             <div className="sc-stage">
               <div className="sc-window">
                 <div className="sc-bar" aria-hidden="true"><i /><i /><i /><span>medicinecabinet.app</span></div>
-                <div className="sc-body" key={SHOWCASE[tab].id}>
+                <div
+                  className="sc-body"
+                  key={SHOWCASE[tab].id}
+                  id="sc-panel"
+                  role="tabpanel"
+                  aria-labelledby={`sc-tab-${SHOWCASE[tab].id}`}
+                >
                   <ShowcasePanel id={SHOWCASE[tab].id} />
                 </div>
               </div>
