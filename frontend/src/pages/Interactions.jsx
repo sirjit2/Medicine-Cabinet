@@ -4,10 +4,10 @@ import { INTERACTIONS as MOCK_INTERACTIONS } from '../data/interactions';
 
 
 const severityConfig = {
-  severe: { color: '#f87171', bg: 'var(--danger-bg)', border: 'rgba(248,113,113,0.3)', icon: '🚨', label: 'Severe' },
-  moderate: { color: '#fbbf24', bg: 'var(--warning-bg)', border: 'rgba(251,191,36,0.3)', icon: '⚠️', label: 'Moderate' },
-  mild: { color: '#34d399', bg: 'var(--success-bg)', border: 'rgba(52,211,153,0.2)', icon: '💛', label: 'Mild' },
-  none: { color: 'var(--accent)', bg: 'var(--pill-bg)', border: 'var(--border-color)', icon: '✅', label: 'None' },
+  severe: { color: '#f87171', bg: 'var(--danger-bg)', border: 'rgba(248,113,113,0.3)', label: 'Severe' },
+  moderate: { color: '#fbbf24', bg: 'var(--warning-bg)', border: 'rgba(251,191,36,0.3)', label: 'Moderate' },
+  mild: { color: '#34d399', bg: 'var(--success-bg)', border: 'rgba(52,211,153,0.2)', label: 'Mild' },
+  none: { color: 'var(--accent)', bg: 'var(--pill-bg)', border: 'var(--border-color)', label: 'None' },
 };
 
 const Interactions = () => {
@@ -51,7 +51,7 @@ const Interactions = () => {
       {/* Checker Tool */}
       <div className="section-card animate-fade-up" style={{ marginBottom: '24px' }}>
         <div className="section-card-header">
-          <span className="section-card-title">🔍 Check Interaction</span>
+          <span className="section-card-title">Check Interaction</span>
           <span className="badge badge-primary">Powered by RxNorm · OpenFDA</span>
         </div>
         <div className="section-card-body">
@@ -115,7 +115,6 @@ const Interactions = () => {
                 animation: 'fadeInUp 0.3s ease',
               }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '12px' }}>
-                  <span style={{ fontSize: '1.6rem' }}>{cfg.icon}</span>
                   <div>
                     <div style={{ fontWeight: 800, fontSize: '1rem', color: cfg.color }}>
                       {cfg.label} Interaction
@@ -144,7 +143,7 @@ const Interactions = () => {
       {/* Known Interactions for My Meds */}
       <div className="section-card animate-fade-up delay-2">
         <div className="section-card-header">
-          <span className="section-card-title">⚠️ Interactions Among Your Medications</span>
+          <span className="section-card-title">Interactions Among Your Medications</span>
           <span className="badge badge-warning">Auto-scanned</span>
         </div>
         <div className="section-card-body" style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
@@ -158,7 +157,6 @@ const Interactions = () => {
                 border: `1px solid ${cfg.border}`,
                 borderRadius: 'var(--radius-md)',
               }}>
-                <span style={{ fontSize: '1.3rem', flexShrink: 0 }}>{cfg.icon}</span>
                 <div style={{ flex: 1 }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '4px' }}>
                     <span style={{ fontWeight: 700, fontSize: '0.95rem', color: 'var(--text-primary)' }}>
@@ -188,7 +186,6 @@ const Interactions = () => {
         color: 'var(--text-secondary)',
         display: 'flex', gap: '10px', alignItems: 'flex-start',
       }}>
-        <span style={{ fontSize: '1rem', flexShrink: 0 }}>⚠️</span>
         <p><strong style={{ color: 'var(--warning)' }}>Medical Disclaimer:</strong> This tool is for informational purposes only and does not replace professional medical advice. Always consult your doctor or pharmacist before making changes to your medications.</p>
       </div>
     </div>

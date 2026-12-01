@@ -56,7 +56,7 @@ const Timeline = () => {
       {/* Adherence Chart */}
       <div className="section-card animate-fade-up" style={{ marginBottom: '20px' }}>
         <div className="section-card-header">
-          <span className="section-card-title">📊 6-Month Adherence Overview</span>
+          <span className="section-card-title">6-Month Adherence Overview</span>
           <span className="badge badge-success">Avg: 91%</span>
         </div>
         <div className="section-card-body">
@@ -100,7 +100,7 @@ const Timeline = () => {
       {/* Per-Medication Adherence */}
       <div className="section-card animate-fade-up delay-2" style={{ marginBottom: '20px' }}>
         <div className="section-card-header">
-          <span className="section-card-title">💊 Medication-by-Medication Breakdown</span>
+          <span className="section-card-title">Medication-by-Medication Breakdown</span>
         </div>
         <div className="section-card-body">
           {displayMeds.map((med, i) => {
@@ -148,7 +148,7 @@ const Timeline = () => {
       {/* This Week's Calendar View */}
       <div className="section-card animate-fade-up delay-3">
         <div className="section-card-header">
-          <span className="section-card-title">📅 This Week at a Glance</span>
+          <span className="section-card-title">This Week at a Glance</span>
           <span className="badge badge-primary">June 17 – 23</span>
         </div>
         <div className="section-card-body" style={{ overflowX: 'auto' }}>
@@ -179,9 +179,10 @@ const Timeline = () => {
                         display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
                         fontSize: '0.7rem', color: day.taken ? 'white' : 'var(--text-muted)',
                         fontWeight: 700,
-                      }}>
-                        {day.taken ? '✓' : '·'}
-                      </div>
+                      }}
+                        title={day.taken ? 'Taken' : 'Not taken'}
+                        aria-label={day.taken ? 'Taken' : 'Not taken'}
+                      />
                     </td>
                   ))}
                 </tr>

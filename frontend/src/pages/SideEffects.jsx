@@ -78,7 +78,6 @@ const SideEffects = () => {
           <p className="page-subtitle">{sideEffects.length} total entries — track patterns over time</p>
         </div>
         <button id="log-symptom-btn" className="btn btn-primary" onClick={() => setShowModal(true)}>
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
           Log Symptom
         </button>
       </div>
@@ -88,7 +87,7 @@ const SideEffects = () => {
         <div>
           <div className="section-card">
             <div className="section-card-header">
-              <span className="section-card-title">📋 Symptom Log</span>
+              <span className="section-card-title">Symptom Log</span>
             </div>
             <div className="section-card-body" style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
               {sideEffects.length === 0 ? (
@@ -115,7 +114,7 @@ const SideEffects = () => {
                         <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', marginBottom: '6px' }}>
                           {se.linkedMeds.map(mid => (
                             <span key={mid} className="badge" style={{ background: `${getMedColor(mid)}20`, color: getMedColor(mid) }}>
-                              💊 {getMedName(mid)}
+                              {getMedName(mid)}
                             </span>
                           ))}
                         </div>
@@ -128,11 +127,11 @@ const SideEffects = () => {
                     </div>
                     <button
                       id={`delete-se-${se.id}`}
-                      className="btn btn-ghost btn-icon btn-sm"
+                      className="btn btn-ghost btn-sm"
                       onClick={() => handleDelete(se.id)}
                       title="Remove entry"
                     >
-                      🗑️
+                      Remove
                     </button>
                   </div>
                 </div>
@@ -145,7 +144,7 @@ const SideEffects = () => {
         <div>
           <div className="section-card">
             <div className="section-card-header">
-              <span className="section-card-title">🔍 Pattern Analysis</span>
+              <span className="section-card-title">Pattern Analysis</span>
             </div>
             <div className="section-card-body">
               {patterns.length === 0 ? (
@@ -174,7 +173,7 @@ const SideEffects = () => {
           {/* Severity Summary */}
           <div className="section-card" style={{ marginTop: '16px' }}>
             <div className="section-card-header">
-              <span className="section-card-title">📊 Severity Summary</span>
+              <span className="section-card-title">Severity Summary</span>
             </div>
             <div className="section-card-body">
               {[5, 4, 3, 2, 1].map(sev => {
@@ -203,8 +202,8 @@ const SideEffects = () => {
         <div className="modal-overlay" onClick={() => setShowModal(false)}>
           <div className="modal-box" onClick={e => e.stopPropagation()}>
             <div className="modal-header">
-              <h3 className="modal-title">📝 Log Symptom</h3>
-              <button className="btn btn-ghost btn-icon" onClick={() => setShowModal(false)}>✕</button>
+              <h3 className="modal-title">Log Symptom</h3>
+              <button className="btn btn-ghost btn-sm" onClick={() => setShowModal(false)}>Close</button>
             </div>
             <div className="modal-body">
               <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>

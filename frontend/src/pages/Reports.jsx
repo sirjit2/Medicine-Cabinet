@@ -21,10 +21,10 @@ const Reports = () => {
   };
 
   const reportTypes = [
-    { id: 'appointment', label: 'Doctor Appointment', icon: '🏥', desc: 'Full medication list with notes for your next appointment' },
-    { id: 'pharmacy', label: 'Pharmacy Summary', icon: '💊', desc: 'Current prescriptions formatted for pharmacist review' },
-    { id: 'sideeffects', label: 'Side Effects Report', icon: '📋', desc: 'Detailed symptom log with medication correlations' },
-    { id: 'emergency', label: 'Emergency Card', icon: '🚨', desc: 'Compact medication card for emergency situations' },
+    { id: 'appointment', label: 'Doctor Appointment', desc: 'Full medication list with notes for your next appointment' },
+    { id: 'pharmacy', label: 'Pharmacy Summary', desc: 'Current prescriptions formatted for pharmacist review' },
+    { id: 'sideeffects', label: 'Side Effects Report', desc: 'Detailed symptom log with medication correlations' },
+    { id: 'emergency', label: 'Emergency Card', desc: 'Compact medication card for emergency situations' },
   ];
 
   return (
@@ -40,7 +40,7 @@ const Reports = () => {
           {/* Report Type Selector */}
           <div className="section-card animate-fade-up">
             <div className="section-card-header">
-              <span className="section-card-title">📄 Report Type</span>
+              <span className="section-card-title">Report Type</span>
             </div>
             <div className="section-card-body" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
               {reportTypes.map(rt => (
@@ -55,7 +55,6 @@ const Reports = () => {
                     cursor: 'pointer', textAlign: 'left', transition: 'all var(--transition-fast)',
                   }}
                 >
-                  <div style={{ fontSize: '1.4rem', marginBottom: '6px' }}>{rt.icon}</div>
                   <div style={{ fontSize: '0.875rem', fontWeight: 700, color: reportType === rt.id ? 'var(--accent)' : 'var(--text-primary)', marginBottom: '3px' }}>
                     {rt.label}
                   </div>
@@ -70,7 +69,7 @@ const Reports = () => {
           {/* Generate Button */}
           <div className="section-card animate-fade-up delay-2">
             <div className="section-card-header">
-              <span className="section-card-title">⚙️ Generate Report</span>
+              <span className="section-card-title">Generate Report</span>
             </div>
             <div className="section-card-body">
               <div style={{ marginBottom: '16px', fontSize: '0.875rem', color: 'var(--text-secondary)' }}>
@@ -90,7 +89,6 @@ const Reports = () => {
                   </span>
                 ) : (
                   <>
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
                     Generate {reportTypes.find(r => r.id === reportType)?.label}
                   </>
                 )}
@@ -104,14 +102,12 @@ const Reports = () => {
                   animation: 'fadeInUp 0.3s ease',
                 }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                    <span>✅</span>
                     <div>
                       <div style={{ fontSize: '0.875rem', fontWeight: 700, color: 'var(--success)' }}>Report Ready</div>
                       <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>Generated {today}</div>
                     </div>
                   </div>
                   <button id="download-report-btn" className="btn btn-primary btn-sm" onClick={() => addToast('Download started!', 'info')}>
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
                     Download PDF
                   </button>
                 </div>
@@ -124,7 +120,7 @@ const Reports = () => {
         <div>
           <div className="section-card animate-fade-up delay-3" style={{ height: 'fit-content' }}>
             <div className="section-card-header">
-              <span className="section-card-title">👁️ Report Preview</span>
+              <span className="section-card-title">Report Preview</span>
               <span className="badge badge-primary">Live Preview</span>
             </div>
             <div className="section-card-body">
