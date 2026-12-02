@@ -59,6 +59,16 @@ export const doseTimes = (med) => {
 
 export const doseId = (day, medId, time) => `${day}|${medId}|${time}`;
 
+/**
+ * Whether a medication was being taken on a day ('YYYY-MM-DD'): from its start date
+ * (or the day it was added, if no start date was given) up to its end date.
+ * Without this, a medication added today would count as missed all last week.
+ */
+export const isScheduledOn = (med, key) => {
+  const start = med.startDate || (med.createdAt ? dateKey(new Date(med.createdAt)) : '');
+  return (!start || start <= key) && (!med.endDate || med.endDate >= key);
+};
+
 /** A dose counts as late once it is this many minutes past its scheduled time. */
 export const LATE_AFTER_MIN = 60;
 
@@ -72,7 +82,7 @@ export const dosesForDay = (medications, log, day = new Date(), now = new Date()
   const nowMin = now.getHours() * 60 + now.getMinutes();
 
   return medications
-    .filter((m) => m.active)
+    .filter((m) => m.active && isScheduledOn(m, key))
     .flatMap((med) => doseTimes(med).map((time) => {
       const id = doseId(key, med.id, time);
       const entry = log[id];
@@ -84,7 +94,7 @@ export const dosesForDay = (medications, log, day = new Date(), now = new Date()
         status = diff > LATE_AFTER_MIN ? 'late' : diff >= -30 ? 'due' : 'upcoming';
       }
       const takenLate = entry?.status === 'taken' && entry.lateBy > LATE_AFTER_MIN;
-      return { id, med, time, status, entry, takenLate };
+      return { id, day: key, med, time, status, entry, takenLate };
     }))
     .sort((a, b) => minutesOf(a.time) - minutesOf(b.time));
 };
@@ -177,31 +187,4 @@ export const buildAlerts = (medications, log, now = new Date()) => {
     }));
 
   return alerts;
-};
-
-/* ───────── Example history ───────── */
-
-/**
- * Builds a believable dose history for the past six days so adherence charts
- * have something to show before a backend exists. Deterministic, no randomness.
- */
-export const seedDoseLog = (medications, now = new Date()) => {
-  const log = {};
-  const missed = new Set(['5|2|09:00', '3|1|20:00', '2|4|21:00', '1|1|20:00']);
-  const skipped = new Set(['4|3|09:00']);
-  const late = new Set(['5|1|08:00', '2|2|09:00']);
-
-  for (let n = 6; n >= 1; n -= 1) {
-    const day = dateKey(daysAgo(n, now));
-    medications.filter((m) => m.active).forEach((med) => {
-      doseTimes(med).forEach((time) => {
-        const k = `${n}|${med.id}|${time}`;
-        if (missed.has(k)) return;
-        log[doseId(day, med.id, time)] = skipped.has(k)
-          ? { status: 'skipped' }
-          : { status: 'taken', lateBy: late.has(k) ? 95 : 5 };
-      });
-    });
-  }
-  return log;
 };

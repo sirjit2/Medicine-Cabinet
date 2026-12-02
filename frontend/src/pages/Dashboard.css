@@ -199,3 +199,6 @@
 @media (prefers-reduced-motion: reduce) {
   .db, .db-bar { animation: none; }
 }
+
+/* While a dose is being saved */
+.db-btn:disabled { opacity: 0.55; cursor: progress; }

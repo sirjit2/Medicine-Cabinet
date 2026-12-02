@@ -6,7 +6,7 @@ import {
 import { useApp } from '../context/AppContext';
 import {
   dosesForDay, adherenceForDay, buildAlerts, activeInteractions, daysOfSupply,
-  formatTime, partOfDay, minutesLate, daysAgo, dateKey, REFILL_WARN_DAYS,
+  formatTime, partOfDay, daysAgo, dateKey, REFILL_WARN_DAYS,
 } from '../lib/schedule';
 import './Dashboard.css';
 
@@ -45,7 +45,7 @@ function useNow() {
 
 const Dashboard = () => {
   const {
-    user, medications, setMedications, sideEffects, doseLog, setDoseLog, setActivePage, addToast, openMedForm,
+    user, medications, sideEffects, doseLog, logDoses, undoDose, setActivePage, addToast, openMedForm,
   } = useApp();
   const now = useNow();
 
@@ -73,40 +73,34 @@ const Dashboard = () => {
 
   const recentEffects = [...sideEffects].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 4);
 
-  /* ───────── Dose actions ───────── */
-  const adjustStock = (medId, delta) =>
-    setMedications((list) => list.map((m) => (
-      m.id === medId && typeof m.stock === 'number' ? { ...m, stock: Math.max(0, m.stock + delta) } : m
-    )));
-
-  const logDose = (dose, status) => {
-    setDoseLog((log) => ({
-      ...log,
-      [dose.id]: { status, lateBy: status === 'taken' ? minutesLate(dose.time, new Date()) : undefined },
-    }));
-    if (status === 'taken') adjustStock(dose.med.id, -1);
-    addToast(`${dose.med.name} ${status === 'taken' ? 'marked as taken' : 'skipped'}`, status === 'taken' ? 'success' : 'info');
+  /* ───────── Dose actions (saved through the API; stock is updated by the server) ───────── */
+  // Ids of doses with a request in flight, so a double tap can't send two.
+  const [busy, setBusy] = useState(() => new Set());
+  const withBusy = async (items, fn) => {
+    const ids = items.map((d) => d.id);
+    if (ids.some((id) => busy.has(id))) return;
+    setBusy((s) => new Set([...s, ...ids]));
+    try {
+      await fn();
+    } finally {
+      setBusy((s) => { const next = new Set(s); ids.forEach((id) => next.delete(id)); return next; });
+    }
   };
 
-  const undoDose = (dose) => {
-    setDoseLog((log) => {
-      const next = { ...log };
-      delete next[dose.id];
-      return next;
-    });
-    if (dose.status === 'taken') adjustStock(dose.med.id, 1);
-  };
+  const logDose = (dose, status) => withBusy([dose], async () => {
+    if (await logDoses([dose], status)) {
+      addToast(`${dose.med.name} ${status === 'taken' ? 'marked as taken' : 'skipped'}`, status === 'taken' ? 'success' : 'info');
+    }
+  });
+
+  const undoLoggedDose = (dose) => withBusy([dose], () => undoDose(dose));
 
   const takeAllDue = () => {
     const due = doses.filter((d) => d.status === 'due' || d.status === 'late');
-    const stamp = new Date();
-    setDoseLog((log) => {
-      const next = { ...log };
-      due.forEach((d) => { next[d.id] = { status: 'taken', lateBy: minutesLate(d.time, stamp) }; });
-      return next;
+    return withBusy(due, async () => {
+      const n = await logDoses(due, 'taken');
+      if (n) addToast(`${n} dose${n === 1 ? '' : 's'} marked as taken`);
     });
-    due.forEach((d) => adjustStock(d.med.id, -1));
-    addToast(`${due.length} dose${due.length === 1 ? '' : 's'} marked as taken`);
   };
 
   const dueNowCount = doses.filter((d) => d.status === 'due' || d.status === 'late').length;
@@ -192,7 +186,7 @@ const Dashboard = () => {
               <p>{takenToday} of {doses.length} taken</p>
             </div>
             {dueNowCount > 1 && (
-              <button type="button" className="db-btn db-btn--soft" onClick={takeAllDue}>
+              <button type="button" className="db-btn db-btn--soft" onClick={takeAllDue} disabled={busy.size > 0}>
                 <Check size={16} /> Mark {dueNowCount} due as taken
               </button>
             )}
@@ -229,15 +223,15 @@ const Dashboard = () => {
                         </span>
                         <div className="db-dose-actions">
                           {logged ? (
-                            <button type="button" className="db-btn db-btn--text" onClick={() => undoDose(d)} aria-label={`Undo ${d.med.name} at ${formatTime(d.time)}`}>
+                            <button type="button" className="db-btn db-btn--text" onClick={() => undoLoggedDose(d)} disabled={busy.has(d.id)} aria-label={`Undo ${d.med.name} at ${formatTime(d.time)}`}>
                               <Undo2 size={15} /> Undo
                             </button>
                           ) : (
                             <>
-                              <button type="button" className="db-btn db-btn--icon" onClick={() => logDose(d, 'skipped')} aria-label={`Skip ${d.med.name} at ${formatTime(d.time)}`} title="Skip">
+                              <button type="button" className="db-btn db-btn--icon" onClick={() => logDose(d, 'skipped')} disabled={busy.has(d.id)} aria-label={`Skip ${d.med.name} at ${formatTime(d.time)}`} title="Skip">
                                 <X size={16} />
                               </button>
-                              <button type="button" className="db-btn db-btn--take" onClick={() => logDose(d, 'taken')} aria-label={`Mark ${d.med.name} at ${formatTime(d.time)} as taken`}>
+                              <button type="button" className="db-btn db-btn--take" onClick={() => logDose(d, 'taken')} disabled={busy.has(d.id)} aria-label={`Mark ${d.med.name} at ${formatTime(d.time)} as taken`}>
                                 <Check size={16} /> Take
                               </button>
                             </>

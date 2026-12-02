@@ -1,5 +1,6 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { useApp } from '../context/AppContext';
+import { dateKey } from '../lib/schedule';
 
 const SYMPTOMS = ['Nausea', 'Dizziness', 'Headache', 'Fatigue', 'Stomach pain', 'Dry mouth',
   'Insomnia', 'Rash', 'Itching', 'Shortness of breath', 'Muscle pain', 'Loss of appetite', 'Other'];
@@ -15,10 +16,11 @@ const SeverityLabel = ({ val }) => {
 };
 
 const SideEffects = () => {
-  const { sideEffects, setSideEffects, medications, addToast } = useApp();
+  const { sideEffects, addSideEffect, removeSideEffect, medications, addToast } = useApp();
   const [showModal, setShowModal] = useState(false);
+  const [saving, setSaving] = useState(false);
   const [form, setForm] = useState({
-    date: new Date().toISOString().split('T')[0],
+    date: dateKey(), // today in local time (toISOString would give the UTC date)
     symptom: '',
     customSymptom: '',
     severity: 3,
@@ -28,26 +30,27 @@ const SideEffects = () => {
 
   const activeMeds = medications.filter(m => m.active);
 
-  const handleSave = () => {
+  const handleSave = async () => {
+    if (saving) return;
     if (!form.symptom) { addToast('Please select a symptom.', 'error'); return; }
-    const symptomName = form.symptom === 'Other' ? form.customSymptom || 'Other' : form.symptom;
-    const entry = {
-      id: Date.now(),
+    const symptomName = form.symptom === 'Other' ? form.customSymptom.trim() || 'Other' : form.symptom;
+    setSaving(true);
+    const ok = await addSideEffect({
       date: form.date,
       symptom: symptomName,
       severity: form.severity,
       linkedMeds: form.linkedMeds,
       notes: form.notes,
-    };
-    setSideEffects(prev => [entry, ...prev]);
+    });
+    setSaving(false);
+    if (!ok) return; // keep the form open; the error is shown as a toast
     setShowModal(false);
     addToast(`Symptom logged: ${symptomName}`, 'success');
-    setForm({ date: new Date().toISOString().split('T')[0], symptom: '', customSymptom: '', severity: 3, linkedMeds: [], notes: '' });
+    setForm({ date: dateKey(), symptom: '', customSymptom: '', severity: 3, linkedMeds: [], notes: '' });
   };
 
-  const handleDelete = (id) => {
-    setSideEffects(prev => prev.filter(s => s.id !== id));
-    addToast('Entry removed.', 'warning');
+  const handleDelete = async (id) => {
+    if (await removeSideEffect(id)) addToast('Entry removed.', 'warning');
   };
 
   const toggleMed = (id) => {
@@ -262,7 +265,7 @@ const SideEffects = () => {
             </div>
             <div className="modal-footer">
               <button className="btn btn-outline" onClick={() => setShowModal(false)}>Cancel</button>
-              <button id="save-symptom-btn" className="btn btn-primary" onClick={handleSave}>Log Symptom</button>
+              <button id="save-symptom-btn" className="btn btn-primary" onClick={handleSave} disabled={saving}>{saving ? 'Saving…' : 'Log Symptom'}</button>
             </div>
           </div>
         </div>

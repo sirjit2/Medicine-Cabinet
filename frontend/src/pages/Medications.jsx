@@ -19,7 +19,8 @@ const formatDate = (iso) => (iso
   : 'Not set');
 
 const Medications = () => {
-  const { medications, setMedications, addToast, openMedForm } = useApp();
+  const { medications, setMedicationActive, removeMedication, addToast, openMedForm } = useApp();
+  const [deleting, setDeleting] = useState(false);
   const [status, setStatus] = useState('active');
   const [category, setCategory] = useState('All');
   const [search, setSearch] = useState('');
@@ -41,15 +42,21 @@ const Medications = () => {
   const usedCategories = CATEGORIES.filter((c) => medications.some((m) => m.category === c));
   const toDelete = medications.find((m) => m.id === deleteId);
 
-  const toggleActive = (med) => {
-    setMedications((list) => list.map((m) => (m.id === med.id ? { ...m, active: !m.active } : m)));
-    addToast(`${med.name} ${med.active ? 'paused' : 'resumed'}`, 'info');
+  const toggleActive = async (med) => {
+    if (await setMedicationActive(med, !med.active)) {
+      addToast(`${med.name} ${med.active ? 'paused' : 'resumed'}`, 'info');
+    }
   };
 
-  const confirmDelete = () => {
-    setMedications((list) => list.filter((m) => m.id !== deleteId));
-    addToast(`${toDelete?.name} removed`, 'warning');
-    setDeleteId(null);
+  const confirmDelete = async () => {
+    if (!toDelete || deleting) return;
+    setDeleting(true);
+    const ok = await removeMedication(toDelete);
+    setDeleting(false);
+    if (ok) {
+      addToast(`${toDelete.name} removed`, 'warning');
+      setDeleteId(null);
+    }
   };
 
   const clearFilters = () => { setCategory('All'); setSearch(''); setStatus('all'); };
@@ -211,7 +218,7 @@ const Medications = () => {
             </div>
             <footer className="mf-foot">
               <button type="button" className="mf-btn mf-btn--ghost" onClick={() => setDeleteId(null)} autoFocus>Cancel</button>
-              <button id="confirm-delete-btn" type="button" className="mf-btn mf-btn--danger" onClick={confirmDelete}>Remove</button>
+              <button id="confirm-delete-btn" type="button" className="mf-btn mf-btn--danger" onClick={confirmDelete} disabled={deleting}>{deleting ? 'Removing…' : 'Remove'}</button>
             </footer>
           </div>
         </div>

@@ -111,3 +111,33 @@ export async function logout() {
     clearToken();
   }
 }
+
+/* ───────── Medications ───────── */
+
+export const listMedications = async () => (await request('GET', '/medications')).medications;
+export const createMedication = async (data) => (await request('POST', '/medications', data)).medication;
+/** Sends only the fields to change. */
+export const updateMedication = async (id, changes) => (await request('PATCH', `/medications/${id}`, changes)).medication;
+export const deleteMedication = (id) => request('DELETE', `/medications/${id}`);
+
+/* ───────── Dose log ─────────
+ * A dose is identified by its medication and the local date and time it was due.
+ */
+
+/** Logged doses between two 'YYYY-MM-DD' dates, inclusive. */
+export const listDoses = async (from, to) =>
+  (await request('GET', `/doses?${new URLSearchParams({ from, to })}`)).doses;
+
+/** Returns { dose, medication }; the medication carries the updated stock. */
+export const logDose = ({ medicationId, date, time, status, lateBy }) =>
+  request('PUT', '/doses', { medicationId, date, time, status, lateBy });
+
+/** Returns { medication } with the updated stock. */
+export const undoDose = ({ medicationId, date, time }) =>
+  request('DELETE', `/doses?${new URLSearchParams({ medicationId, date, time })}`);
+
+/* ───────── Side effects ───────── */
+
+export const listSideEffects = async () => (await request('GET', '/side-effects')).sideEffects;
+export const createSideEffect = async (data) => (await request('POST', '/side-effects', data)).sideEffect;
+export const deleteSideEffect = (id) => request('DELETE', `/side-effects/${id}`);
