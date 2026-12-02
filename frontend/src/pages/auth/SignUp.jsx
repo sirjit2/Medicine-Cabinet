@@ -3,8 +3,9 @@ import AuthLayout from './AuthLayout';
 import AuthField from './AuthField';
 import {
   IconUser, IconMail, IconLock, IconArrow, IconCheck,
-  IconHeart, IconUsers, IconStethoscope,
+  IconHeart, IconUsers, IconStethoscope, IconAlert,
 } from './icons';
+import { register } from '../../lib/api';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
@@ -51,11 +52,7 @@ const suggestEmail = (email) => {
   return fix ? `${user}@${fix}` : null;
 };
 
-/**
- * Get started (sign up) page.
- * NOTE: there is no backend yet, so a valid form simply creates a local session.
- * Replace the timeout in `handleSubmit` with a real API call later.
- */
+/** Get started (sign up) page. Calls POST /api/auth/register. */
 const SignUp = ({ onSuccess, onBack, onSwitch }) => {
   const [values, setValues] = useState({
     name: '', email: '', password: '', role: 'patient', terms: false,
@@ -63,6 +60,9 @@ const SignUp = ({ onSuccess, onBack, onSwitch }) => {
   const [touched, setTouched] = useState({});
   const [status, setStatus] = useState('idle'); // idle | loading | done
   const [shake, setShake] = useState(0);
+  const [serverError, setServerError] = useState('');
+  // Per-field messages from the server, e.g. "This email is already registered."
+  const [serverFields, setServerFields] = useState({});
   const timers = useRef([]);
 
   useEffect(() => {
@@ -71,7 +71,7 @@ const SignUp = ({ onSuccess, onBack, onSwitch }) => {
   }, []);
 
   const errors = validate(values);
-  const show = (name) => (touched[name] ? errors[name] : undefined);
+  const show = (name) => (touched[name] ? errors[name] : undefined) || serverFields[name];
   const score = scorePassword(values.password);
   const emailFix = touched.email && !errors.email ? suggestEmail(values.email) : null;
   const meterLabel = !values.password
@@ -80,10 +80,19 @@ const SignUp = ({ onSuccess, onBack, onSwitch }) => {
       ? `Too short, ${8 - values.password.length} more character${8 - values.password.length === 1 ? '' : 's'}`
       : STRENGTH_LABELS[score];
 
-  const set = (name) => (e) => setValues((v) => ({ ...v, [name]: e.target.value }));
+  const set = (name) => (e) => {
+    setValues((v) => ({ ...v, [name]: e.target.value }));
+    setServerError('');
+    setServerFields((f) => {
+      if (!(name in f)) return f;
+      const rest = { ...f };
+      delete rest[name];
+      return rest;
+    });
+  };
   const blur = (name) => () => setTouched((t) => ({ ...t, [name]: true }));
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     if (status !== 'idle') return;
 
@@ -94,10 +103,24 @@ const SignUp = ({ onSuccess, onBack, onSwitch }) => {
     }
 
     setStatus('loading');
-    timers.current.push(
-      setTimeout(() => setStatus('done'), 1000),
-      setTimeout(() => onSuccess({ name: values.name.trim(), email: values.email.trim(), role: values.role }), 1600)
-    );
+    setServerError('');
+    setServerFields({});
+    try {
+      const user = await register({
+        name: values.name.trim(),
+        email: values.email.trim(),
+        password: values.password,
+        role: values.role,
+      });
+      setStatus('done');
+      timers.current.push(setTimeout(() => onSuccess(user), 700));
+    } catch (err) {
+      setStatus('idle');
+      setServerFields(err.fields || {});
+      // When the problem is tied to a field, the message shows there instead.
+      if (!Object.keys(err.fields || {}).length) setServerError(err.message);
+      setShake((n) => n + 1);
+    }
   };
 
   return (
@@ -113,6 +136,13 @@ const SignUp = ({ onSuccess, onBack, onSwitch }) => {
         onSubmit={handleSubmit}
         noValidate
       >
+        {serverError && (
+          <p className="au-alert" role="alert">
+            <IconAlert width={16} height={16} />
+            {serverError}
+          </p>
+        )}
+
         <fieldset className="au-roles" style={{ '--d': '40ms' }}>
           <legend>I'm using Medicine Cabinet as a</legend>
           <div className="au-role-grid">

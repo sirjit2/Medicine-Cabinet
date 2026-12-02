@@ -14,6 +14,7 @@ import SignUp from './pages/auth/SignUp';
 import Toast from './components/Toast';
 import MedicationForm from './components/MedicationForm';
 import { seedDoseLog, dateKey, daysAgo } from './lib/schedule';
+import { getToken, getCurrentUser, logout } from './lib/api';
 import './App.css';
 
 function App() {
@@ -23,6 +24,7 @@ function App() {
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [user, setUser] = useState(null);
+  const [checkingSession, setCheckingSession] = useState(() => Boolean(getToken()));
   // Add / edit medication dialog: null = closed, { med } = open (med undefined when adding)
   const [medForm, setMedForm] = useState(null);
   const [toasts, setToasts] = useState([]);
@@ -120,11 +122,25 @@ function App() {
     }, 3500);
   };
 
-  /** No backend yet: build a display name from whatever the auth form gave us. */
-  const signIn = ({ name, email, role } = {}) => {
-    const fallback = email ? email.split('@')[0].replace(/[._-]+/g, ' ') : 'there';
-    const displayName = (name || fallback).trim().replace(/\b\w/g, (c) => c.toUpperCase());
-    setUser({ name: displayName, email: email || '', role: role || 'patient' });
+  // A saved session token means the user may still be signed in: check it with the
+  // server before showing anything, so the landing page doesn't flash first.
+  useEffect(() => {
+    if (!checkingSession) return;
+    let cancelled = false;
+    getCurrentUser()
+      .then((u) => {
+        if (cancelled || !u) return;
+        setUser(u);
+        setIsLoggedIn(true);
+      })
+      .catch(() => { /* expired session or server down: show the landing page */ })
+      .finally(() => { if (!cancelled) setCheckingSession(false); });
+    return () => { cancelled = true; };
+  }, [checkingSession]);
+
+  /** Called by the sign in / sign up pages with the user returned by the API. */
+  const signIn = (signedInUser) => {
+    setUser(signedInUser);
     setActivePage('dashboard');
     setIsLoggedIn(true);
     setAuthView('landing');
@@ -146,9 +162,15 @@ function App() {
     setMedForm(null);
   };
 
-  const signOut = () => {
+  const signOut = async () => {
+    try {
+      await logout();
+    } catch {
+      // The token is cleared locally either way.
+    }
     setIsLoggedIn(false);
     setUser(null);
+    setAuthView('landing');
   };
 
   const appContextValue = {
@@ -174,6 +196,10 @@ function App() {
       default: return <Dashboard />;
     }
   };
+
+  if (checkingSession) {
+    return <div className="app-loading" role="status" aria-label="Loading" />;
+  }
 
   if (!isLoggedIn) {
     return (

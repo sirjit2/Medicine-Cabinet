@@ -1,7 +1,8 @@
 import { useState, useEffect, useRef } from 'react';
 import AuthLayout from './AuthLayout';
 import AuthField from './AuthField';
-import { IconMail, IconLock, IconArrow, IconCheck } from './icons';
+import { IconMail, IconLock, IconArrow, IconCheck, IconAlert } from './icons';
+import { login } from '../../lib/api';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
@@ -13,17 +14,14 @@ const validate = ({ email, password }) => {
   return errors;
 };
 
-/**
- * Sign in page.
- * NOTE: there is no backend yet, so a valid form simply signs the user in.
- * Replace the timeout in `handleSubmit` with a real API call later.
- */
+/** Sign in page. Calls POST /api/auth/login. */
 const SignIn = ({ onSuccess, onBack, onSwitch }) => {
   const [values, setValues] = useState({ email: '', password: '' });
   const [touched, setTouched] = useState({});
   const [remember, setRemember] = useState(true);
   const [status, setStatus] = useState('idle'); // idle | loading | done
   const [shake, setShake] = useState(0);
+  const [serverError, setServerError] = useState('');
   const timers = useRef([]);
 
   useEffect(() => {
@@ -34,10 +32,13 @@ const SignIn = ({ onSuccess, onBack, onSwitch }) => {
   const errors = validate(values);
   const show = (name) => (touched[name] ? errors[name] : undefined);
 
-  const set = (name) => (e) => setValues((v) => ({ ...v, [name]: e.target.value }));
+  const set = (name) => (e) => {
+    setValues((v) => ({ ...v, [name]: e.target.value }));
+    setServerError('');
+  };
   const blur = (name) => () => setTouched((t) => ({ ...t, [name]: true }));
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     if (status !== 'idle') return;
 
@@ -48,10 +49,17 @@ const SignIn = ({ onSuccess, onBack, onSwitch }) => {
     }
 
     setStatus('loading');
-    timers.current.push(
-      setTimeout(() => setStatus('done'), 900),
-      setTimeout(() => onSuccess({ email: values.email.trim() }), 1500)
-    );
+    setServerError('');
+    try {
+      const user = await login({ email: values.email.trim(), password: values.password, remember });
+      setStatus('done');
+      // Let the success state show briefly before the dashboard opens.
+      timers.current.push(setTimeout(() => onSuccess(user), 600));
+    } catch (err) {
+      setStatus('idle');
+      setServerError(err.message);
+      setShake((n) => n + 1);
+    }
   };
 
   return (
@@ -67,6 +75,13 @@ const SignIn = ({ onSuccess, onBack, onSwitch }) => {
         onSubmit={handleSubmit}
         noValidate
       >
+        {serverError && (
+          <p className="au-alert" role="alert">
+            <IconAlert width={16} height={16} />
+            {serverError}
+          </p>
+        )}
+
         <AuthField
           id="si-email"
           label="Email"
