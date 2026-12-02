@@ -2,11 +2,17 @@ import { Router } from './router.js';
 import { HttpError, sendJson, applyCors } from './http.js';
 import healthRoutes from './routes/health.js';
 import authRoutes from './routes/auth.js';
+import medicationRoutes from './routes/medications.js';
+import doseRoutes from './routes/doses.js';
+import sideEffectRoutes from './routes/sideEffects.js';
 
 // Register every route once, at startup.
 const router = new Router();
 healthRoutes(router);
 authRoutes(router);
+medicationRoutes(router);
+doseRoutes(router);
+sideEffectRoutes(router);
 
 // Origins allowed to call the API (the React dev server). Comma-separated in .env.
 const allowedOrigins = (process.env.CLIENT_ORIGIN || 'http://localhost:5173')
@@ -38,7 +44,7 @@ export default async function handleRequest(req, res) {
     // Errors we threw on purpose (HttpError) are shown to the client.
     // Anything else is a bug or a database problem: log it, but don't leak details.
     if (err instanceof HttpError) {
-      sendJson(res, err.status, { error: err.message });
+      sendJson(res, err.status, err.fields ? { error: err.message, fields: err.fields } : { error: err.message });
     } else {
       console.error(err);
       if (!res.headersSent) sendJson(res, 500, { error: 'Something went wrong on the server.' });

@@ -37,6 +37,7 @@ CREATE TABLE medications (
   frequency   VARCHAR(40)  NOT NULL DEFAULT 'Once daily',
   times       TIME[]       NOT NULL DEFAULT '{}',    -- scheduled dose times, e.g. {08:00,20:00}
   category    VARCHAR(40)  NOT NULL DEFAULT 'Other',
+  color       VARCHAR(7),                            -- accent colour shown in the app, e.g. '#0f7b6c'
   doctor      VARCHAR(120),
   notes       TEXT,
   stock       INTEGER      CHECK (stock >= 0),       -- doses left, for refill reminders (NULL = not tracked)
@@ -50,15 +51,19 @@ CREATE TABLE medications (
 CREATE INDEX medications_user_idx ON medications (user_id);
 
 -- One row per dose the user logs. A scheduled dose with no row has not been logged yet.
+-- The date and time are the user's local ones ("the 8 AM dose on 2 Dec"), so they are
+-- stored as a plain DATE and TIME rather than a time-zone-aware timestamp.
 CREATE TABLE dose_logs (
   id             SERIAL PRIMARY KEY,
   medication_id  INTEGER     NOT NULL REFERENCES medications(id) ON DELETE CASCADE,
-  scheduled_for  TIMESTAMPTZ NOT NULL,               -- the date and time the dose was due
+  dose_date      DATE        NOT NULL,               -- the day the dose was due
+  dose_time      TIME        NOT NULL,               -- the scheduled time, e.g. 08:00
   status         VARCHAR(10) NOT NULL CHECK (status IN ('taken', 'skipped')),
+  late_by_min    INTEGER,                            -- minutes after the scheduled time it was taken
   logged_at      TIMESTAMPTZ NOT NULL DEFAULT now(), -- when the user pressed Take or Skip
-  UNIQUE (medication_id, scheduled_for)              -- a dose can only be logged once
+  UNIQUE (medication_id, dose_date, dose_time)       -- a dose can only be logged once
 );
-CREATE INDEX dose_logs_scheduled_idx ON dose_logs (scheduled_for);
+CREATE INDEX dose_logs_date_idx ON dose_logs (dose_date);
 
 -- Symptoms the user records.
 CREATE TABLE side_effects (

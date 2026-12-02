@@ -47,3 +47,24 @@ backend/
 | POST   | `/api/auth/login`    | Sign in `{ email, password }`, returns `{ user, token }` |
 | GET    | `/api/auth/me`       | The signed-in user (needs `Authorization: Bearer <token>`) |
 | POST   | `/api/auth/logout`   | Ends the session (needs the token) |
+
+Everything below needs `Authorization: Bearer <token>` and only ever sees the signed-in user's own data.
+Someone else's item answers 404, exactly like one that doesn't exist.
+
+| Method | Path | Description |
+|--------|------|-------------|
+| GET    | `/api/medications`     | All your medications |
+| POST   | `/api/medications`     | Add one `{ name, dosage, frequency?, times?, category?, color?, doctor?, notes?, stock?, startDate?, endDate?, active? }` |
+| PATCH  | `/api/medications/:id` | Change only the fields you send |
+| DELETE | `/api/medications/:id` | Delete it, with its dose history |
+| GET    | `/api/doses?from=YYYY-MM-DD&to=YYYY-MM-DD` | Logged doses in a date range (up to 366 days) |
+| PUT    | `/api/doses`           | Log a dose `{ medicationId, date, time, status: 'taken' \| 'skipped', lateBy? }`. Taking one lowers the stock by 1. Returns `{ dose, medication }` |
+| DELETE | `/api/doses?medicationId=&date=&time=` | Undo a logged dose (a taken dose goes back into stock). Returns `{ medication }` |
+| GET    | `/api/side-effects`    | Your side effects, newest first |
+| POST   | `/api/side-effects`    | Log one `{ date, symptom, severity: 1-5, linkedMeds?: [ids], notes? }` |
+| DELETE | `/api/side-effects/:id` | Delete one |
+
+Invalid input answers `400` with `{ error, fields: { fieldName: message } }` so a form can show each message next to its field.
+
+> The schema changed when these endpoints were added (`color` on medications, `dose_date`/`dose_time` on dose logs).
+> If your database was created before that, run `npm run db:init` again. It resets every table.

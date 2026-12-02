@@ -1,5 +1,9 @@
 import pg from 'pg';
 
+// By default pg turns a DATE column into a JavaScript Date at midnight in the server's
+// time zone, which can shift it by a day. Keep dates as plain 'YYYY-MM-DD' strings.
+pg.types.setTypeParser(pg.types.builtins.DATE, (value) => value);
+
 /**
  * One shared connection pool for the whole app.
  * A pool keeps a few open connections to PostgreSQL and lends them out per query,
@@ -22,3 +26,27 @@ pool.on('error', (err) => {
  *   await query('SELECT * FROM users WHERE email = $1', [email]);
  */
 export const query = (text, params) => pool.query(text, params);
+
+/**
+ * Run several queries as one transaction: either all of them are saved or none are.
+ * The callback gets its own client; use client.query inside it, not query().
+ *
+ *   await transaction(async (client) => {
+ *     await client.query('UPDATE ...');
+ *     await client.query('INSERT ...');
+ *   });
+ */
+export async function transaction(fn) {
+  const client = await pool.connect();
+  try {
+    await client.query('BEGIN');
+    const result = await fn(client);
+    await client.query('COMMIT');
+    return result;
+  } catch (err) {
+    await client.query('ROLLBACK').catch(() => {});
+    throw err;
+  } finally {
+    client.release();
+  }
+}
