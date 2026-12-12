@@ -13,7 +13,7 @@
 /* Header */
 .sb-head { height: var(--nav-height); display: flex; align-items: center; justify-content: space-between; padding: 0 16px 0 18px; border-bottom: 1px solid var(--border-color); flex-shrink: 0; }
 .sb-logo { display: flex; align-items: center; gap: 11px; background: none; border: none; cursor: pointer; font: inherit; padding: 0; min-width: 0; }
-.sb-logo-icon { width: 34px; height: 34px; border-radius: 10px; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; color: #fff; background: linear-gradient(135deg, var(--accent), #17a08c); box-shadow: 0 4px 12px rgba(15, 123, 108, 0.3); }
+.sb-logo-icon { width: 34px; height: 34px; border-radius: 10px; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; color: #fff; background: var(--accent); box-shadow: 0 4px 12px rgba(15, 123, 108, 0.3); }
 .sb-logo-text { font-weight: 700; font-size: 1rem; letter-spacing: -0.01em; color: var(--text-primary); white-space: nowrap; }
 .sb-icon-btn { width: 36px; height: 36px; display: inline-flex; align-items: center; justify-content: center; border-radius: 10px; border: none; background: none; color: var(--text-muted); cursor: pointer; }
 .sb-icon-btn:hover { background: var(--bg-secondary); color: var(--text-primary); }

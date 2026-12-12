@@ -93,23 +93,10 @@
   overflow: hidden;
 }
 
-.stat-card::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: var(--gradient-glow);
-  opacity: 0;
-  transition: opacity var(--transition-base);
-}
-
 .stat-card:hover {
   border-color: var(--border-color-hover);
   transform: translateY(-3px);
   box-shadow: var(--shadow-glow-sm);
-}
-
-.stat-card:hover::after {
-  opacity: 1;
 }
 
 .stat-icon {

@@ -70,7 +70,7 @@ const Timeline = () => {
                   <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>{avg}%</span>
                   <div style={{
                     width: '100%', height: `${avg * 1.4}px`,
-                    background: avg >= 90 ? 'var(--gradient-primary)' : avg >= 75 ? 'linear-gradient(180deg,#fbbf24,#f59e0b)' : 'linear-gradient(180deg,#f87171,#ef4444)',
+                    background: avg >= 90 ? 'var(--accent)' : avg >= 75 ? '#f59e0b' : '#ef4444',
                     borderRadius: 'var(--radius-sm) var(--radius-sm) 0 0',
                     transition: 'height 0.8s ease',
                     position: 'relative',
@@ -84,9 +84,9 @@ const Timeline = () => {
           {/* Legend */}
           <div style={{ marginTop: '20px', display: 'flex', gap: '16px', flexWrap: 'wrap' }}>
             {[
-              { color: 'var(--gradient-primary)', label: '≥ 90% (Excellent)' },
-              { color: 'linear-gradient(90deg,#fbbf24,#f59e0b)', label: '75–90% (Good)' },
-              { color: 'linear-gradient(90deg,#f87171,#ef4444)', label: '< 75% (Needs attention)' },
+              { color: 'var(--accent)', label: '≥ 90% (Excellent)' },
+              { color: '#f59e0b', label: '75–90% (Good)' },
+              { color: '#ef4444', label: '< 75% (Needs attention)' },
             ].map((item, i) => (
               <div key={i} style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
                 <div style={{ width: '14px', height: '14px', borderRadius: '3px', background: item.color, flexShrink: 0 }} />

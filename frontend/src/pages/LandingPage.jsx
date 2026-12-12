@@ -359,12 +359,6 @@ const LandingPage = ({ onSignIn, onSignUp }) => {
     tabRefs.current[next]?.focus();
   };
 
-  const trackPointer = (e) => {
-    const r = e.currentTarget.getBoundingClientRect();
-    e.currentTarget.style.setProperty('--mx', `${e.clientX - r.left}px`);
-    e.currentTarget.style.setProperty('--my', `${e.clientY - r.top}px`);
-  };
-
   const takenCount = lisinoprilTaken ? 2 : 1;
   const progress = (takenCount / 2) * 100;
 
@@ -423,12 +417,6 @@ const LandingPage = ({ onSignIn, onSignUp }) => {
 
       {/* ───────────── HERO ───────────── */}
       <section className="lp-hero" id="top">
-        <div className="hero-bg" aria-hidden="true">
-          <span className="blob blob-a" />
-          <span className="blob blob-b" />
-          <span className="hero-grid" />
-        </div>
-
         <div className="lp-w hero-inner">
           <div className="hero-left">
             <span className="hero-badge a-in" style={{ '--d': '0ms' }}>
@@ -446,14 +434,6 @@ const LandingPage = ({ onSignIn, onSignUp }) => {
               and share a clear health summary with your doctor. Built for patients,
               caregivers and the clinicians who treat them.
             </p>
-
-            <div className="hero-actions a-in" style={{ '--d': '420ms' }}>
-              <button id="hero-cta" className="btn-primary btn-primary--lg" onClick={openRegister}>
-                Start your cabinet
-                <I.Arrow width={18} height={18} />
-              </button>
-              <a className="btn-secondary btn-secondary--lg" href="#product">Take the tour</a>
-            </div>
 
             <ul className="hero-checks a-in" style={{ '--d': '520ms' }}>
               <li><I.Check width={14} height={14} />Free to start</li>
@@ -536,7 +516,6 @@ const LandingPage = ({ onSignIn, onSignUp }) => {
                 className="feat-card"
                 data-reveal
                 style={{ '--d': `${(i % 4) * 90}ms` }}
-                onMouseMove={trackPointer}
               >
                 <span className="feat-icon"><Icon width={22} height={22} /></span>
                 <h3>{title}</h3>
@@ -755,7 +734,6 @@ const LandingPage = ({ onSignIn, onSignUp }) => {
       <section className="lp-section lp-section--tight" id="security">
         <div className="lp-w">
           <div className="privacy-panel" data-reveal>
-            <span className="pp-glow" aria-hidden="true" />
             <div className="pp-top">
               <span className="eyebrow eyebrow--light">Security and privacy</span>
               <h2>Your health data stays yours</h2>
@@ -845,7 +823,6 @@ const LandingPage = ({ onSignIn, onSignUp }) => {
       <section className="lp-cta">
         <div className="lp-w">
           <div className="cta-card" data-reveal>
-            <span className="cta-glow" aria-hidden="true" />
             <h2>Ready to organise your cabinet?</h2>
             <p>Free to start. Takes about two minutes. Your first safety check is moments away.</p>
             <div className="cta-actions">
