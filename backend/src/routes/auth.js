@@ -4,7 +4,6 @@ import { hashPassword, verifyPassword } from '../auth/password.js';
 import { createSession, deleteSession, requireAuth } from '../auth/sessions.js';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-const ROLES = ['patient', 'caregiver', 'clinician'];
 
 // Used when an email isn't registered, so a failed login takes the same time either
 // way. Otherwise an attacker could tell which emails have accounts by timing replies.
@@ -14,7 +13,7 @@ const DUMMY_HASH = await hashPassword('not-a-real-password');
 const publicUser = (u) => ({ id: u.id, name: u.name, email: u.email, role: u.role, createdAt: u.created_at });
 
 /** Collects every problem with the input, so the form can show them all at once. */
-function validateRegister({ name, email, password, role }) {
+function validateRegister({ name, email, password }) {
   const errors = {};
   if (typeof name !== 'string' || name.trim().length < 2 || name.trim().length > 100) {
     errors.name = 'Enter your full name (2 to 100 characters).';
@@ -25,16 +24,14 @@ function validateRegister({ name, email, password, role }) {
   if (typeof password !== 'string' || password.length < 8 || password.length > 128) {
     errors.password = 'Use 8 to 128 characters.';
   }
-  if (role !== undefined && !ROLES.includes(role)) {
-    errors.role = `Role must be one of: ${ROLES.join(', ')}.`;
-  }
   return errors;
 }
 
 export default function authRoutes(router) {
   /**
    * POST /api/auth/register
-   * Body: { name, email, password, role? }
+   * Body: { name, email, password }
+   * Public sign up always creates a patient. Other roles are set by the company in the database.
    * Creates the account and signs the user in.
    */
   router.post('/api/auth/register', async ({ req, res }) => {
@@ -48,10 +45,10 @@ export default function authRoutes(router) {
     let user;
     try {
       const { rows } = await query(
-        `INSERT INTO users (name, email, password_hash, role)
-         VALUES ($1, $2, $3, $4)
+        `INSERT INTO users (name, email, password_hash)
+         VALUES ($1, $2, $3)
          RETURNING id, name, email, role, created_at`,
-        [body.name.trim(), body.email.trim().toLowerCase(), passwordHash, body.role || 'patient']
+        [body.name.trim(), body.email.trim().toLowerCase(), passwordHash]
       );
       user = rows[0];
     } catch (err) {

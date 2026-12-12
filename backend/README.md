@@ -43,7 +43,7 @@ backend/
 | Method | Path          | Description                         |
 |--------|---------------|-------------------------------------|
 | GET    | `/api/health` | API status and database connection  |
-| POST   | `/api/auth/register` | Create an account `{ name, email, password, role? }`, returns `{ user, token }` |
+| POST   | `/api/auth/register` | Create a patient account `{ name, email, password }`, returns `{ user, token }` |
 | POST   | `/api/auth/login`    | Sign in `{ email, password }`, returns `{ user, token }` |
 | GET    | `/api/auth/me`       | The signed-in user (needs `Authorization: Bearer <token>`) |
 | POST   | `/api/auth/logout`   | Ends the session (needs the token) |

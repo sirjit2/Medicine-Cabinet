@@ -45,7 +45,7 @@
 
 .au-field { display: grid; gap: 7px; }
 .au-label-row { display: flex; justify-content: space-between; align-items: center; }
-.au-field label, .au-roles legend { font-size: 0.88rem; font-weight: 600; color: var(--ink); }
+.au-field label { font-size: 0.88rem; font-weight: 600; color: var(--ink); }
 .au-input { position: relative; }
 .au-input input {
   width: 100%; height: 48px; padding: 0 14px; font: inherit; font-size: 0.97rem; color: var(--ink);
@@ -80,17 +80,6 @@
 .au-check input:checked + .au-check-box { background: var(--teal); border-color: var(--teal); }
 .au-check input:checked + .au-check-box svg { opacity: 1; }
 .au-check input:focus-visible + .au-check-box { outline: 2px solid var(--teal); outline-offset: 2px; }
-
-/* Account type: one segmented control */
-.au-roles { border: none; margin: 0; padding: 0; min-width: 0; }
-.au-roles legend { margin-bottom: 7px; padding: 0; }
-.au-role-grid { display: grid; grid-template-columns: repeat(3, 1fr); height: 48px; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
-.au-role { position: relative; display: flex; align-items: center; justify-content: center; font-size: 0.9rem; font-weight: 500; color: var(--muted); cursor: pointer; transition: background 0.15s, color 0.15s; }
-.au-role + .au-role { border-left: 1px solid var(--line); }
-.au-role input { position: absolute; opacity: 0; width: 0; height: 0; }
-.au-role:hover { color: var(--teal); }
-.au-role.is-on { background: var(--teal-50); color: var(--teal); font-weight: 600; }
-.au-role:has(input:focus-visible) { box-shadow: inset 0 0 0 2px var(--teal); }
 
 /* Password strength */
 .au-pw-wrap { display: grid; gap: 10px; }

@@ -79,8 +79,8 @@ async function request(method, path, body) {
 
 /* ───────── Auth ───────── */
 
-export async function register({ name, email, password, role }) {
-  const { user, token } = await request('POST', '/auth/register', { name, email, password, role });
+export async function register({ name, email, password }) {
+  const { user, token } = await request('POST', '/auth/register', { name, email, password });
   setToken(token, true);
   return user;
 }

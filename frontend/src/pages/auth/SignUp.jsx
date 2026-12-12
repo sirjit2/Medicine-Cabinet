@@ -8,12 +8,6 @@ import { register } from '../../lib/api';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
-const ROLES = [
-  { id: 'patient', label: 'Patient' },
-  { id: 'caregiver', label: 'Caregiver' },
-  { id: 'clinician', label: 'Clinician' },
-];
-
 const STRENGTH_LABELS = ['Too short', 'Weak', 'Fair', 'Good', 'Strong'];
 
 /** 0 (too short) to 4 (strong) */
@@ -54,7 +48,7 @@ const suggestEmail = (email) => {
 /** Get started (sign up) page. Calls POST /api/auth/register. */
 const SignUp = ({ onSuccess, onBack, onSwitch }) => {
   const [values, setValues] = useState({
-    name: '', email: '', password: '', role: 'patient', terms: false,
+    name: '', email: '', password: '', terms: false,
   });
   const [touched, setTouched] = useState({});
   const [status, setStatus] = useState('idle'); // idle | loading | done
@@ -109,7 +103,6 @@ const SignUp = ({ onSuccess, onBack, onSwitch }) => {
         name: values.name.trim(),
         email: values.email.trim(),
         password: values.password,
-        role: values.role,
       });
       setStatus('done');
       timers.current.push(setTimeout(() => onSuccess(user), 700));
@@ -141,24 +134,6 @@ const SignUp = ({ onSuccess, onBack, onSwitch }) => {
             {serverError}
           </p>
         )}
-
-        <fieldset className="au-roles">
-          <legend>I'm using Medicine Cabinet as a</legend>
-          <div className="au-role-grid">
-            {ROLES.map(({ id, label }) => (
-              <label key={id} className={`au-role ${values.role === id ? 'is-on' : ''}`}>
-                <input
-                  type="radio"
-                  name="role"
-                  value={id}
-                  checked={values.role === id}
-                  onChange={set('role')}
-                />
-                <span>{label}</span>
-              </label>
-            ))}
-          </div>
-        </fieldset>
 
         <AuthField
           id="su-name"
