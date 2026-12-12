@@ -2,17 +2,16 @@ import { useState, useEffect, useRef } from 'react';
 import AuthLayout from './AuthLayout';
 import AuthField from './AuthField';
 import {
-  IconUser, IconMail, IconLock, IconArrow, IconCheck,
-  IconHeart, IconUsers, IconStethoscope, IconAlert,
+  IconCheck, IconAlert,
 } from './icons';
 import { register } from '../../lib/api';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 const ROLES = [
-  { id: 'patient', label: 'Patient', Icon: IconHeart },
-  { id: 'caregiver', label: 'Caregiver', Icon: IconUsers },
-  { id: 'clinician', label: 'Clinician', Icon: IconStethoscope },
+  { id: 'patient', label: 'Patient' },
+  { id: 'caregiver', label: 'Caregiver' },
+  { id: 'clinician', label: 'Clinician' },
 ];
 
 const STRENGTH_LABELS = ['Too short', 'Weak', 'Fair', 'Good', 'Strong'];
@@ -75,7 +74,7 @@ const SignUp = ({ onSuccess, onBack, onSwitch }) => {
   const score = scorePassword(values.password);
   const emailFix = touched.email && !errors.email ? suggestEmail(values.email) : null;
   const meterLabel = !values.password
-    ? 'At least 8 characters. Longer, with numbers and symbols, is stronger.'
+    ? ''
     : score === 0
       ? `Too short, ${8 - values.password.length} more character${8 - values.password.length === 1 ? '' : 's'}`
       : STRENGTH_LABELS[score];
@@ -143,10 +142,10 @@ const SignUp = ({ onSuccess, onBack, onSwitch }) => {
           </p>
         )}
 
-        <fieldset className="au-roles" style={{ '--d': '40ms' }}>
+        <fieldset className="au-roles">
           <legend>I'm using Medicine Cabinet as a</legend>
           <div className="au-role-grid">
-            {ROLES.map(({ id, label, Icon }) => (
+            {ROLES.map(({ id, label }) => (
               <label key={id} className={`au-role ${values.role === id ? 'is-on' : ''}`}>
                 <input
                   type="radio"
@@ -155,7 +154,6 @@ const SignUp = ({ onSuccess, onBack, onSwitch }) => {
                   checked={values.role === id}
                   onChange={set('role')}
                 />
-                <Icon width={20} height={20} />
                 <span>{label}</span>
               </label>
             ))}
@@ -165,7 +163,6 @@ const SignUp = ({ onSuccess, onBack, onSwitch }) => {
         <AuthField
           id="su-name"
           label="Full name"
-          Icon={IconUser}
           value={values.name}
           onChange={set('name')}
           onBlur={blur('name')}
@@ -173,13 +170,11 @@ const SignUp = ({ onSuccess, onBack, onSwitch }) => {
           placeholder="Jane Doe"
           autoComplete="name"
           autoFocus
-          style={{ '--d': '100ms' }}
         />
 
         <AuthField
           id="su-email"
           label="Email"
-          Icon={IconMail}
           type="email"
           value={values.email}
           onChange={set('email')}
@@ -200,14 +195,12 @@ const SignUp = ({ onSuccess, onBack, onSwitch }) => {
               ?
             </>
           ) : undefined}
-          style={{ '--d': '160ms' }}
         />
 
-        <div style={{ '--d': '220ms' }} className="au-pw-wrap">
+        <div className="au-pw-wrap">
           <AuthField
             id="su-password"
             label="Password"
-            Icon={IconLock}
             type="password"
             value={values.password}
             onChange={set('password')}
@@ -222,7 +215,7 @@ const SignUp = ({ onSuccess, onBack, onSwitch }) => {
           </div>
         </div>
 
-        <div style={{ '--d': '280ms' }}>
+        <div>
           <label className="au-check">
             <input
               type="checkbox"
@@ -242,11 +235,9 @@ const SignUp = ({ onSuccess, onBack, onSwitch }) => {
           type="submit"
           className={`au-submit is-${status}`}
           disabled={status !== 'idle'}
-          style={{ '--d': '400ms' }}
         >
           <span className="au-submit-label">
             Create account
-            <IconArrow width={18} height={18} />
           </span>
           <span className="au-submit-spin" aria-hidden="true" />
           <span className="au-submit-done" aria-hidden="true">
@@ -255,7 +246,7 @@ const SignUp = ({ onSuccess, onBack, onSwitch }) => {
           </span>
         </button>
 
-        <p className="au-switch" style={{ '--d': '460ms' }}>
+        <p className="au-switch">
           Already have an account?{' '}
           <button type="button" className="au-link" onClick={onSwitch}>Sign in</button>
         </p>

@@ -2,13 +2,12 @@ import { useState } from 'react';
 import { IconEye, IconEyeOff, IconAlert } from './icons';
 
 /**
- * Labelled input with an icon, inline error and optional password toggle.
+ * Labelled input with an inline error and optional password toggle.
  * Fully controlled; the parent owns value, error and touched state.
  */
 const AuthField = ({
   id,
   label,
-  Icon,
   type = 'text',
   value,
   onChange,
@@ -19,7 +18,6 @@ const AuthField = ({
   autoComplete,
   action,
   autoFocus = false,
-  style,
 }) => {
   const [reveal, setReveal] = useState(false);
   const isPassword = type === 'password';
@@ -27,14 +25,13 @@ const AuthField = ({
   const describedBy = error ? `${id}-err` : hint ? `${id}-hint` : undefined;
 
   return (
-    <div className={`au-field ${error ? 'has-error' : ''}`} style={style}>
+    <div className={`au-field ${error ? 'has-error' : ''}`}>
       <div className="au-label-row">
         <label htmlFor={id}>{label}</label>
         {action}
       </div>
 
       <div className="au-input">
-        {Icon && <Icon className="au-input-icon" width={18} height={18} />}
         <input
           id={id}
           name={id}

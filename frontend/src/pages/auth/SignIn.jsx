@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import AuthLayout from './AuthLayout';
 import AuthField from './AuthField';
-import { IconMail, IconLock, IconArrow, IconCheck, IconAlert } from './icons';
+import { IconCheck, IconAlert } from './icons';
 import { login } from '../../lib/api';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
@@ -64,9 +64,9 @@ const SignIn = ({ onSuccess, onBack, onSwitch }) => {
 
   return (
     <AuthLayout mode="login" onBack={onBack}>
-      <header className="au-head" style={{ '--d': '0ms' }}>
+      <header className="au-head">
         <h1>Sign in</h1>
-        <p>Welcome back. Enter your details to open your cabinet.</p>
+        <p>Welcome back to your cabinet.</p>
       </header>
 
       <form
@@ -85,7 +85,6 @@ const SignIn = ({ onSuccess, onBack, onSwitch }) => {
         <AuthField
           id="si-email"
           label="Email"
-          Icon={IconMail}
           type="email"
           value={values.email}
           onChange={set('email')}
@@ -94,13 +93,11 @@ const SignIn = ({ onSuccess, onBack, onSwitch }) => {
           placeholder="you@example.com"
           autoComplete="email"
           autoFocus
-          style={{ '--d': '80ms' }}
         />
 
         <AuthField
           id="si-password"
           label="Password"
-          Icon={IconLock}
           type="password"
           value={values.password}
           onChange={set('password')}
@@ -108,11 +105,10 @@ const SignIn = ({ onSuccess, onBack, onSwitch }) => {
           error={show('password')}
           placeholder="Enter your password"
           autoComplete="current-password"
-          style={{ '--d': '140ms' }}
           action={<a href="#" className="au-link au-link--sm">Forgot password?</a>}
         />
 
-        <label className="au-check" style={{ '--d': '200ms' }}>
+        <label className="au-check">
           <input type="checkbox" checked={remember} onChange={(e) => setRemember(e.target.checked)} />
           <span className="au-check-box"><IconCheck width={12} height={12} /></span>
           Keep me signed in on this device
@@ -122,11 +118,9 @@ const SignIn = ({ onSuccess, onBack, onSwitch }) => {
           type="submit"
           className={`au-submit is-${status}`}
           disabled={status !== 'idle'}
-          style={{ '--d': '260ms' }}
         >
           <span className="au-submit-label">
             Sign in
-            <IconArrow width={18} height={18} />
           </span>
           <span className="au-submit-spin" aria-hidden="true" />
           <span className="au-submit-done" aria-hidden="true">
@@ -135,7 +129,7 @@ const SignIn = ({ onSuccess, onBack, onSwitch }) => {
           </span>
         </button>
 
-        <p className="au-switch" style={{ '--d': '320ms' }}>
+        <p className="au-switch">
           New to Medicine Cabinet?{' '}
           <button type="button" className="au-link" onClick={onSwitch}>Create an account</button>
         </p>
