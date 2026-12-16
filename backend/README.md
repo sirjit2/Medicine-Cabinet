@@ -21,6 +21,7 @@ Check it works: open http://localhost:4000/api/health
 | `npm run dev`     | Start the API and restart it when a file changes        |
 | `npm start`       | Start the API (no auto-restart)                          |
 | `npm run db:init` | Drop and recreate every table from `db/schema.sql`      |
+| `npm run db:seed` | Add a demo account with sample data (`demo@example.com` / `demo12345`) |
 
 ## Structure
 
