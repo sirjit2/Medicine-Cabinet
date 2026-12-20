@@ -115,6 +115,24 @@ export const adherenceForDay = (medications, log, day, now = new Date()) => {
   };
 };
 
+/** How many months the Dose history page covers, including the current one. */
+export const HISTORY_MONTHS = 6;
+
+/** First day of the month `n` months before `from`. */
+export const monthStart = (n, from = new Date()) => new Date(from.getFullYear(), from.getMonth() - n, 1);
+
+/** Adherence added up over several days. pct is null when nothing was due. */
+export const adherenceForDays = (medications, log, days, now = new Date()) => {
+  let taken = 0;
+  let due = 0;
+  days.forEach((day) => {
+    const a = adherenceForDay(medications, log, day, now);
+    taken += a.taken;
+    due += a.due;
+  });
+  return { taken, due, pct: due ? Math.round((taken / due) * 100) : null };
+};
+
 /** Minutes between the scheduled time and now, for recording late doses. */
 export const minutesLate = (time, now = new Date()) =>
   now.getHours() * 60 + now.getMinutes() - minutesOf(time);

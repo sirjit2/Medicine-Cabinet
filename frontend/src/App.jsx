@@ -13,12 +13,9 @@ import SignIn from './pages/auth/SignIn';
 import SignUp from './pages/auth/SignUp';
 import Toast from './components/Toast';
 import MedicationForm from './components/MedicationForm';
-import { dateKey, daysAgo, doseId, minutesLate } from './lib/schedule';
+import { dateKey, doseId, minutesLate, monthStart, HISTORY_MONTHS } from './lib/schedule';
 import * as api from './lib/api';
 import './App.css';
-
-/** How many days of dose history to load (the dashboard chart shows the last 7). */
-const DOSE_HISTORY_DAYS = 30;
 
 /** Server dose rows -> { 'YYYY-MM-DD|medId|HH:MM': { status, lateBy } }, the shape the pages use. */
 const toDoseLog = (doses) => Object.fromEntries(
@@ -127,7 +124,7 @@ function App() {
     Promise.all([
       api.listMedications(),
       api.listSideEffects(),
-      api.listDoses(dateKey(daysAgo(DOSE_HISTORY_DAYS - 1, today)), dateKey(today)),
+      api.listDoses(dateKey(monthStart(HISTORY_MONTHS - 1, today)), dateKey(today)),
     ])
       .then(([meds, effects, doses]) => {
         if (cancelled) return;
