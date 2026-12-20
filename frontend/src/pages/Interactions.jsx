@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { useApp } from '../context/AppContext';
 import { INTERACTIONS as MOCK_INTERACTIONS } from '../data/interactions';
 
@@ -40,6 +40,9 @@ const Interactions = () => {
   };
 
   const activeMeds = medications.filter(m => m.active);
+  const activeNames = new Set(activeMeds.map(m => m.name.toLowerCase()));
+  const myInteractions = MOCK_INTERACTIONS.filter(i =>
+    activeNames.has(i.drug1.toLowerCase()) && activeNames.has(i.drug2.toLowerCase()));
 
   return (
     <div>
@@ -147,10 +150,15 @@ const Interactions = () => {
           <span className="badge badge-warning">Auto-scanned</span>
         </div>
         <div className="section-card-body" style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-          {MOCK_INTERACTIONS.map((interaction, i) => {
+          {myInteractions.length === 0 && (
+            <p style={{ color: 'var(--text-muted)', fontSize: '0.875rem' }}>
+              None of your active medications match an interaction in our list. Ask your pharmacist to confirm.
+            </p>
+          )}
+          {myInteractions.map((interaction) => {
             const cfg = severityConfig[interaction.severity];
             return (
-              <div key={i} style={{
+              <div key={`${interaction.drug1}-${interaction.drug2}`} style={{
                 display: 'flex', alignItems: 'flex-start', gap: '14px',
                 padding: '16px',
                 background: cfg.bg,

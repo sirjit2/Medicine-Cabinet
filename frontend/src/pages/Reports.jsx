@@ -1,8 +1,8 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { useApp } from '../context/AppContext';
 
 const Reports = () => {
-  const { medications, sideEffects, addToast } = useApp();
+  const { user, medications, sideEffects, addToast } = useApp();
   const [generating, setGenerating] = useState(false);
   const [generated, setGenerated] = useState(false);
   const [reportType, setReportType] = useState('appointment');
@@ -144,7 +144,7 @@ const Reports = () => {
                     </div>
                     <div style={{ textAlign: 'right', fontSize: '0.65rem', color: '#666' }}>
                       <div style={{ fontWeight: 600 }}>Generated: {today}</div>
-                      <div>Patient: John Doe</div>
+                      <div>Patient: {user?.name}</div>
                     </div>
                   </div>
                 </div>
@@ -154,10 +154,10 @@ const Reports = () => {
                   <div style={{ fontSize: '0.7rem', fontWeight: 700, color: '#06b6d4', letterSpacing: '0.07em', marginBottom: '8px' }}>
                     ACTIVE MEDICATIONS ({activeMeds.length})
                   </div>
-                  {activeMeds.slice(0, 4).map((med, i) => (
+                  {activeMeds.map((med, i) => (
                     <div key={med.id} style={{
                       display: 'flex', justifyContent: 'space-between',
-                      padding: '6px 0', borderBottom: i < Math.min(activeMeds.length, 4) - 1 ? '1px solid #eee' : 'none',
+                      padding: '6px 0', borderBottom: i < activeMeds.length - 1 ? '1px solid #eee' : 'none',
                       fontSize: '0.72rem',
                     }}>
                       <div>
@@ -165,7 +165,7 @@ const Reports = () => {
                         <div style={{ color: '#666', marginTop: '1px' }}>{med.dosage} · {med.frequency}</div>
                       </div>
                       <div style={{ textAlign: 'right', color: '#666' }}>
-                        <div>{med.doctor}</div>
+                        <div>{med.doctor || 'No prescriber'}</div>
                         <div>{med.startDate}</div>
                       </div>
                     </div>
