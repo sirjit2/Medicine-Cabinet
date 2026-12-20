@@ -21,7 +21,8 @@ Check it works: open http://localhost:4000/api/health
 | `npm run dev`     | Start the API and restart it when a file changes        |
 | `npm start`       | Start the API (no auto-restart)                          |
 | `npm run db:init` | Drop and recreate every table from `db/schema.sql`      |
-| `npm run db:seed` | Add a demo account with sample data (`demo@example.com` / `demo12345`) |
+| `npm run db:seed` | Recreate a demo account with six months of sample data (`demo@example.com` / `demo12345`) |
+| `npm run db:seed -- you@example.com` | Add the same sample data to an existing account that has no data yet |
 
 ## Structure
 
