@@ -70,6 +70,7 @@ function parseMedication(body, partial) {
   text('doctor', 'doctor', 120);
   text('notes', 'notes', 2000);
   text('rxcui', 'RxNorm id', 20);
+  if (v.rxcui && !/^\d+$/.test(v.rxcui)) errors.rxcui = 'The RxNorm id must be a number.';
   if (v.category === null) v.category = 'Other';
 
   if (given('frequency')) {

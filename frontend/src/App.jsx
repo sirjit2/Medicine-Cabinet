@@ -25,6 +25,7 @@ const toDoseLog = (doses) => Object.fromEntries(
 /** The medication fields the API accepts (the form also carries id, timestamps and so on). */
 const medicationPayload = (m) => ({
   name: m.name,
+  rxcui: m.rxcui || null,
   dosage: m.dosage,
   frequency: m.frequency,
   times: m.times,

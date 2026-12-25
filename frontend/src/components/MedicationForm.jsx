@@ -9,7 +9,7 @@ import { CATEGORIES } from '../data/categories';
 const SWATCHES = ['#0f7b6c', '#2563eb', '#7c3aed', '#d97706', '#db2777', '#0891b2', '#65a30d'];
 
 const blank = {
-  name: '', dosage: '', frequency: 'Once daily', times: defaultTimes('Once daily'),
+  name: '', rxcui: '', dosage: '', frequency: 'Once daily', times: defaultTimes('Once daily'),
   startDate: '', endDate: '', doctor: '', category: 'Other', stock: '', notes: '', active: true,
 };
 
