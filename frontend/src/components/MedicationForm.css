@@ -45,6 +45,27 @@
 .mf-field input:hover, .mf-field select:hover, .mf-field textarea:hover { border-color: var(--border-color-hover); }
 .mf-field input:focus, .mf-field select:focus, .mf-field textarea:focus, .mf-time:focus-within { border-color: var(--accent); box-shadow: 0 0 0 4px rgba(15, 123, 108, 0.12); }
 .mf-field.has-error input, .mf-field.has-error select { border-color: var(--danger); }
+/* Medicine search (RxNorm) */
+.mf-combo { position: relative; }
+.mf-combo input { padding-left: 40px; padding-right: 40px; }
+.mf-combo-icon { position: absolute; left: 14px; top: 14px; color: var(--text-muted); pointer-events: none; }
+.mf-combo-spin { position: absolute; right: 14px; top: 14px; color: var(--accent); animation: spin 0.8s linear infinite; }
+.mf-spin { animation: spin 0.8s linear infinite; }
+.mf-suggest {
+  position: absolute; top: calc(100% + 6px); left: 0; right: 0; z-index: 5;
+  max-height: 264px; overflow-y: auto; margin: 0; padding: 6px; list-style: none;
+  background: #fff; border: 1px solid var(--border-color); border-radius: 12px;
+  box-shadow: 0 18px 36px -18px rgba(18, 48, 47, 0.35);
+}
+.mf-suggest li { padding: 9px 12px; border-radius: 8px; font-size: 0.9rem; color: var(--text-primary); cursor: pointer; }
+.mf-suggest li.is-active { background: var(--pill-bg); color: var(--accent); }
+.mf-suggest .mf-suggest-empty { color: var(--text-muted); cursor: default; }
+.mf-note { display: flex; align-items: center; gap: 6px; font-size: 0.8rem; color: var(--text-muted); }
+.mf-linked { display: inline-flex; align-items: center; gap: 6px; justify-self: start; padding: 5px 6px 5px 10px; border-radius: 999px; background: var(--pill-bg); color: var(--accent); font-size: 0.8rem; font-weight: 600; }
+.mf-linked button { display: inline-flex; padding: 3px; border: none; border-radius: 999px; background: none; color: inherit; cursor: pointer; }
+.mf-linked button:hover { background: rgba(15, 123, 108, 0.12); }
+.mf-source { font-size: 0.74rem; color: var(--text-muted); margin-top: -6px; }
+
 .mf-error { display: flex; align-items: center; gap: 5px; font-size: 0.8rem; color: var(--danger); }
 
 .mf-times { display: flex; flex-wrap: wrap; gap: 10px; }

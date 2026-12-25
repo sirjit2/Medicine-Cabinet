@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { X, AlertCircle, Clock } from 'lucide-react';
 import { FREQUENCIES, defaultTimes } from '../lib/schedule';
+import DrugSearch from './DrugSearch';
+import { toDosage } from '../lib/drugText';
 import './MedicationForm.css';
 
 import { CATEGORIES } from '../data/categories';
@@ -50,6 +52,12 @@ const MedicationForm = ({ medication, existingCount, onSave, onClose }) => {
   const err = (k) => (touched ? errors[k] : undefined);
   const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }));
 
+  // Typing a different name drops the RxNorm link, so it never points at the wrong medicine.
+  const typeName = (name) => setForm((f) => ({ ...f, name, rxcui: '' }));
+  const pickProduct = (p) => setForm((f) => (p
+    ? { ...f, rxcui: p.rxcui, dosage: toDosage(p.strength) || f.dosage }
+    : { ...f, rxcui: '' }));
+
   const setFrequency = (e) => {
     const frequency = e.target.value;
     setForm((f) => ({ ...f, frequency, times: defaultTimes(frequency) }));
@@ -90,9 +98,15 @@ const MedicationForm = ({ medication, existingCount, onSave, onClose }) => {
           <fieldset className="mf-section">
             <legend>Medication</legend>
             <div className="mf-grid">
-              <Field id="mf-name" label="Name" error={err('name')} wide>
-                <input ref={firstField} id="mf-name" value={form.name} onChange={set('name')} placeholder="e.g. Metformin" autoComplete="off" />
-              </Field>
+              <DrugSearch
+                inputRef={firstField}
+                name={form.name}
+                rxcui={form.rxcui}
+                error={err('name')}
+                onType={typeName}
+                onPickName={typeName}
+                onPickProduct={pickProduct}
+              />
               <Field id="mf-dosage" label="Strength" error={err('dosage')}>
                 <input id="mf-dosage" value={form.dosage} onChange={set('dosage')} placeholder="e.g. 500mg" />
               </Field>
