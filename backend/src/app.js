@@ -5,6 +5,7 @@ import authRoutes from './routes/auth.js';
 import medicationRoutes from './routes/medications.js';
 import doseRoutes from './routes/doses.js';
 import sideEffectRoutes from './routes/sideEffects.js';
+import drugRoutes from './routes/drugs.js';
 
 // Register every route once, at startup.
 const router = new Router();
@@ -13,6 +14,7 @@ authRoutes(router);
 medicationRoutes(router);
 doseRoutes(router);
 sideEffectRoutes(router);
+drugRoutes(router);
 
 // Origins allowed to call the API (the React dev server). Comma-separated in .env.
 const allowedOrigins = (process.env.CLIENT_ORIGIN || 'http://localhost:5173')

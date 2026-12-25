@@ -65,6 +65,10 @@ Someone else's item answers 404, exactly like one that doesn't exist.
 | GET    | `/api/side-effects`    | Your side effects, newest first |
 | POST   | `/api/side-effects`    | Log one `{ date, symptom, severity: 1-5, linkedMeds?: [ids], notes? }` |
 | DELETE | `/api/side-effects/:id` | Delete one |
+| GET    | `/api/drugs/search?q=metf` | Up to 10 medicine names from RxNorm for autocomplete. International names such as paracetamol also find the U.S. name |
+| GET    | `/api/drugs/products?name=metformin` | The strengths and forms of a medicine from RxNorm, each with its `rxcui` |
+
+The drug routes call RxNorm (U.S. National Library of Medicine), so they need internet access. Results are cached in memory for hours. If RxNorm is slow or down they answer `502`, and medicines can still be typed in by hand.
 
 Invalid input answers `400` with `{ error, fields: { fieldName: message } }` so a form can show each message next to its field.
 
