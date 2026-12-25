@@ -66,6 +66,7 @@
 
 .md-card-foot { margin-top: auto; display: flex; align-items: center; gap: 10px; padding-top: 16px; border-top: 1px solid var(--border-color); }
 .md-card-foot .md-btn { margin-left: auto; }
+.md-card-foot .md-btn + .md-btn { margin-left: 0; }
 .md-status { display: inline-flex; align-items: center; gap: 7px; font-size: 0.84rem; font-weight: 600; color: var(--text-muted); }
 .md-status i { width: 8px; height: 8px; border-radius: 50%; background: #b5c3c0; }
 .md-status.is-active { color: var(--success); }

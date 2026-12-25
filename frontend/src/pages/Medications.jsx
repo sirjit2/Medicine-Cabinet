@@ -1,9 +1,10 @@
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import {
   Pill, Search, Pencil, Trash2, Clock, Stethoscope, CalendarDays, Package,
-  StickyNote, Pause, Play, Plus, X, AlertTriangle,
+  StickyNote, Pause, Play, Plus, X, AlertTriangle, FileText,
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
+import DrugLabel from '../components/DrugLabel';
 import { CATEGORIES } from '../data/categories';
 import { doseTimes, daysOfSupply, formatTime, REFILL_WARN_DAYS } from '../lib/schedule';
 import './Medications.css';
@@ -25,6 +26,8 @@ const Medications = () => {
   const [category, setCategory] = useState('All');
   const [search, setSearch] = useState('');
   const [deleteId, setDeleteId] = useState(null);
+  const [labelMed, setLabelMed] = useState(null);
+  const closeLabel = useCallback(() => setLabelMed(null), []);
 
   const counts = {
     active: medications.filter((m) => m.active).length,
@@ -194,6 +197,9 @@ const Medications = () => {
                   {low && med.active && (
                     <span className="md-refill"><AlertTriangle size={14} /> Refill soon</span>
                   )}
+                  <button type="button" className="md-btn md-btn--ghost md-btn--sm" onClick={() => setLabelMed(med)} aria-label={`Label information for ${med.name}`}>
+                    <FileText size={15} /> Label info
+                  </button>
                   <button type="button" className="md-btn md-btn--ghost md-btn--sm" onClick={() => toggleActive(med)}>
                     {med.active ? <><Pause size={15} /> Pause</> : <><Play size={15} /> Resume</>}
                   </button>
@@ -203,6 +209,8 @@ const Medications = () => {
           })}
         </ul>
       )}
+
+      {labelMed && <DrugLabel medication={labelMed} onClose={closeLabel} />}
 
       {/* ───────── Delete confirm ───────── */}
       {toDelete && (

@@ -147,13 +147,23 @@ function cleanSection(raw) {
   return { text: `${end > 0 ? cut.slice(0, end + 1) : cut}…`, truncated: true };
 }
 
-/** The newest label matching an openFDA search, or null when there is none. */
-async function newestLabel(search) {
-  const params = new URLSearchParams({ search, sort: 'effective_time:desc', limit: '1' });
+/** The newest labels matching an openFDA search, newest first ([] when there are none). */
+async function newestLabels(search, limit) {
+  const params = new URLSearchParams({ search, sort: 'effective_time:desc', limit: String(limit) });
   // openFDA answers 404 when nothing matches.
   const data = await getJson(`${OPENFDA_LABEL}?${params}`, 'openFDA', { notFound: [404] });
-  return data?.results?.[0] ?? null;
+  return data?.results ?? [];
 }
+
+/**
+ * A name search also matches combination products ("vitamin d3" finds multivitamins),
+ * whose label would describe other medicines too. Only a label for one active
+ * ingredient is accepted, unless the name itself is a combination.
+ */
+const isSingleIngredient = (label) => {
+  const generic = label.openfda?.generic_name?.[0] ?? '';
+  return !/,| and | \/ /i.test(generic);
+};
 
 /** "20261217" -> "2026-12-17" */
 const labelDate = (s) => (/^\d{8}$/.test(s ?? '') ? `${s.slice(0, 4)}-${s.slice(4, 6)}-${s.slice(6)}` : null);
@@ -163,10 +173,13 @@ const labelDate = (s) => (/^\d{8}$/.test(s ?? '') ? `${s.slice(0, 4)}-${s.slice(
  * Returns null when openFDA has no label, which is common for medicines not sold in the U.S.
  */
 const labelFor = ({ rxcui, name }) => cached(`openfda:label:${rxcui}:${name.toLowerCase()}`, 12 * HOUR, async () => {
-  let label = rxcui ? await newestLabel(`openfda.rxcui:"${rxcui}"`) : null;
+  // A label for the exact RxNorm product is the best match.
+  let label = rxcui ? (await newestLabels(`openfda.rxcui:"${rxcui}"`, 1))[0] : null;
   if (!label && name) {
     const usName = US_NAMES[name.toLowerCase()] ?? name;
-    label = await newestLabel(`openfda.generic_name:"${usName}" openfda.brand_name:"${usName}"`);
+    const combination = /\/|,| and /i.test(usName);
+    const found = await newestLabels(`openfda.generic_name:"${usName}" openfda.brand_name:"${usName}"`, 10);
+    label = found.find((l) => combination || isSingleIngredient(l));
   }
   if (!label) return null;
 

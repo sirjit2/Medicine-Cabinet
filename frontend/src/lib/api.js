@@ -120,12 +120,18 @@ export const createMedication = async (data) => (await request('POST', '/medicat
 export const updateMedication = async (id, changes) => (await request('PATCH', `/medications/${id}`, changes)).medication;
 export const deleteMedication = (id) => request('DELETE', `/medications/${id}`);
 
-/* ───────── Medicine look-ups (RxNorm through our API) ───────── */
+/* ───────── Medicine look-ups (RxNorm and openFDA, through our API) ───────── */
 
 /** Up to 10 medicine names that match what the user has typed. */
 export const searchDrugs = async (q) => (await request('GET', `/drugs/search?${new URLSearchParams({ q })}`)).names;
 /** The strengths and forms of one medicine, each with its RxNorm id (rxcui). */
 export const drugProducts = async (name) => (await request('GET', `/drugs/products?${new URLSearchParams({ name })}`)).products;
+/** Label sections from openFDA for a medication, or null when there is no label. */
+export const drugLabel = async ({ rxcui, name }) => {
+  const params = new URLSearchParams({ name });
+  if (rxcui) params.set('rxcui', rxcui);
+  return (await request('GET', `/drugs/label?${params}`)).label;
+};
 
 /* ───────── Dose log ─────────
  * A dose is identified by its medication and the local date and time it was due.
