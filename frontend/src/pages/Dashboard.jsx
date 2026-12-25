@@ -103,6 +103,13 @@ const Dashboard = () => {
     });
   };
 
+  // The phone layout leads with the one dose that needs doing next.
+  const nextDose = ['late', 'due', 'upcoming']
+    .map((s) => doses.find((d) => d.status === s))
+    .find(Boolean);
+  const loggedToday = doses.length - remaining;
+  const RING = 2 * Math.PI * 22;
+
   const dueNowCount = doses.filter((d) => d.status === 'due' || d.status === 'late').length;
   const groups = ['Morning', 'Afternoon', 'Evening']
     .map((part) => ({ part, items: doses.filter((d) => partOfDay(d.time) === part) }))
@@ -137,6 +144,47 @@ const Dashboard = () => {
           </button>
         </div>
       </header>
+
+      {/* ───────── Up next (phones only) ───────── */}
+      {doses.length > 0 && (
+        <section className={`db-next ${nextDose ? `is-${nextDose.status}` : 'is-done'}`} aria-label="Up next">
+          <div className="db-next-top">
+            <span className="db-next-tag">
+              {!nextDose ? 'All done' : nextDose.status === 'late' ? 'Overdue' : nextDose.status === 'due' ? 'Due now' : 'Up next'}
+            </span>
+            <span className="db-next-ring" role="img" aria-label={`${loggedToday} of ${doses.length} doses logged today`}>
+              <svg viewBox="0 0 52 52" aria-hidden="true">
+                <circle cx="26" cy="26" r="22" />
+                <circle cx="26" cy="26" r="22" className="on" strokeDasharray={RING} strokeDashoffset={RING * (1 - loggedToday / doses.length)} />
+              </svg>
+              <b>{loggedToday}/{doses.length}</b>
+            </span>
+          </div>
+          {nextDose ? (
+            <>
+              <p className="db-next-time">{formatTime(nextDose.time)}</p>
+              <p className="db-next-med">
+                <i style={{ background: nextDose.med.color }} aria-hidden="true" />
+                {nextDose.med.name} <span>{nextDose.med.dosage}</span>
+              </p>
+              {nextDose.med.notes && <p className="db-next-note">{nextDose.med.notes}</p>}
+              <div className="db-next-actions">
+                <button type="button" className="db-next-take" onClick={() => logDose(nextDose, 'taken')} disabled={busy.has(nextDose.id)}>
+                  <Check size={20} strokeWidth={2.6} /> Take {nextDose.med.name}
+                </button>
+                <button type="button" className="db-next-skip" onClick={() => logDose(nextDose, 'skipped')} disabled={busy.has(nextDose.id)} aria-label={`Skip ${nextDose.med.name} at ${formatTime(nextDose.time)}`}>
+                  <X size={20} />
+                </button>
+              </div>
+            </>
+          ) : (
+            <>
+              <p className="db-next-time db-next-time--done"><CheckCircle2 size={30} /> All logged</p>
+              <p className="db-next-note">Every dose for today is logged. Nice work.</p>
+            </>
+          )}
+        </section>
+      )}
 
       {/* ───────── KPI tiles ───────── */}
       <section className="db-kpis" aria-label="Summary">
@@ -232,7 +280,7 @@ const Dashboard = () => {
                                 <X size={16} />
                               </button>
                               <button type="button" className="db-btn db-btn--take" onClick={() => logDose(d, 'taken')} disabled={busy.has(d.id)} aria-label={`Mark ${d.med.name} at ${formatTime(d.time)} as taken`}>
-                                <Check size={16} /> Take
+                                <Check size={16} /> <span className="db-take-l">Take</span>
                               </button>
                             </>
                           )}

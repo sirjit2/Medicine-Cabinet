@@ -8,9 +8,10 @@ import { buildAlerts } from '../lib/schedule';
 import './Navbar.css';
 
 const PAGES = {
-  dashboard: { title: 'Dashboard', section: 'Overview' },
+  // `short` matches the tab bar label on phones.
+  dashboard: { title: 'Dashboard', short: 'Today', section: 'Overview' },
   medications: { title: 'Medications', section: 'My medicines' },
-  timeline: { title: 'Dose history', section: 'My medicines' },
+  timeline: { title: 'Dose history', short: 'History', section: 'My medicines' },
   sideeffects: { title: 'Side effects', section: 'My medicines' },
   interactions: { title: 'Interactions', section: 'Safety & sharing' },
   reports: { title: 'Doctor reports', section: 'Safety & sharing' },
@@ -89,7 +90,10 @@ const Navbar = ({ onLogout }) => {
         </button>
         <div className="tb-title">
           <span className="tb-crumb">{page.section}</span>
-          <h1>{page.title}</h1>
+          <h1>
+            <span className="tb-t-long">{page.title}</span>
+            <span className="tb-t-short">{page.short || page.title}</span>
+          </h1>
         </div>
       </div>
 
