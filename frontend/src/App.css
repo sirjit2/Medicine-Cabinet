@@ -349,6 +349,33 @@
   button, a, [role="button"] { -webkit-tap-highlight-color: transparent; }
   body { overscroll-behavior-y: none; }
 }
+/* Older pages (History, Side effects, Interactions, Reports) set layout inline,
+   so their phone overrides need !important. */
+@media (max-width: 768px) {
+  .page-header { flex-direction: column; align-items: stretch !important; gap: 14px; margin-bottom: 16px; }
+  .page-title { display: none; }
+  .page-subtitle { margin-top: 0; font-size: 0.88rem; color: var(--text-muted); }
+  .page-header > .btn, .page-header > select { width: 100% !important; min-height: 48px; border-radius: 14px; font-size: 16px; }
+
+  .section-card { border-color: transparent; border-radius: 24px; box-shadow: 0 1px 2px rgba(18, 48, 47, 0.05); margin-bottom: 16px !important; }
+  .section-card-header { padding: 16px 16px 12px; border-bottom: none; gap: 10px; flex-wrap: wrap; }
+  .section-card-title { font-size: 1.02rem; }
+  .section-card-body { padding: 4px 16px 18px; }
+  .content-grid { gap: 0 !important; }
+
+  .ix-check { grid-template-columns: minmax(0, 1fr) !important; gap: 12px !important; }
+  .ix-check .ix-plus { display: none; }
+  .ix-check .btn { width: 100%; min-height: 50px; border-radius: 14px; }
+  .input, .select { font-size: 16px; }
+
+  /* Side effects dialog as a bottom sheet */
+  .modal-overlay { padding: 0; align-items: flex-end; backdrop-filter: none; -webkit-backdrop-filter: none; background: rgba(18, 48, 47, 0.38); }
+  .modal-box { max-width: none; max-height: 94dvh; border: none; border-radius: 26px 26px 0 0; animation: mf-up 0.34s var(--ease-out); }
+  .modal-header { padding: 22px 20px 12px; border-bottom: none; }
+  .modal-body { padding: 4px 20px 20px; }
+  .modal-footer { padding: 12px 20px calc(12px + env(safe-area-inset-bottom)); }
+  .modal-footer .btn { flex: 1; min-height: 50px; border-radius: 16px; }
+}
 @keyframes app-screen { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) {
   .app-page { animation: none; }

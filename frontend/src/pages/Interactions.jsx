@@ -58,7 +58,7 @@ const Interactions = () => {
           <span className="badge badge-primary">Powered by RxNorm · OpenFDA</span>
         </div>
         <div className="section-card-body">
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr auto 1fr auto', gap: '14px', alignItems: 'flex-end' }}>
+          <div className="ix-check" style={{ display: 'grid', gridTemplateColumns: '1fr auto 1fr auto', gap: '14px', alignItems: 'flex-end' }}>
             <div className="input-group">
               <label className="input-label" htmlFor="drug1-input">First Medication</label>
               <input
@@ -74,7 +74,7 @@ const Interactions = () => {
                 {activeMeds.map(m => <option key={m.id} value={m.name} />)}
               </datalist>
             </div>
-            <div style={{ textAlign: 'center', color: 'var(--text-muted)', fontWeight: 800, fontSize: '1.2rem', marginBottom: '8px' }}>+</div>
+            <div className="ix-plus" style={{ textAlign: 'center', color: 'var(--text-muted)', fontWeight: 800, fontSize: '1.2rem', marginBottom: '8px' }}>+</div>
             <div className="input-group">
               <label className="input-label" htmlFor="drug2-input">Second Medication</label>
               <input
