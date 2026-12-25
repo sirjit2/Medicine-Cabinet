@@ -109,3 +109,45 @@
   .md-facts { gap: 14px 16px; }
   .md-search input, .md-select select { font-size: 16px; }
 }
+
+/* ══════════════════════════════════════════════════════════════
+   Phones: segmented tabs, full-width search and compact cards
+   ══════════════════════════════════════════════════════════════ */
+@media (max-width: 768px) {
+  /* Grid items default to min-width: auto, which let the tabs push the page wider than the screen. */
+  .md { grid-template-columns: minmax(0, 1fr); gap: 14px; animation: none; }
+  .md-head h2 { display: none; }
+  .md-head p { margin-top: 0; font-size: 0.88rem; color: var(--text-muted); }
+
+  .md-toolbar { display: grid; gap: 10px; }
+  .md-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); width: 100%; padding: 4px; border: none; border-radius: 16px; background: var(--bg-secondary); }
+  .md-tab { justify-content: center; height: 40px; padding: 0 8px; border-radius: 12px; gap: 6px; }
+  .md-tab.is-on { background: #fff; color: var(--text-primary); box-shadow: 0 1px 3px rgba(18, 48, 47, 0.12); }
+  .md-tab.is-on .md-tab-n { background: var(--pill-bg); color: var(--accent); }
+
+  .md-tools { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; width: 100%; }
+  .md-search { order: -1; width: auto; height: 46px; border-radius: 14px; border-color: transparent; }
+  .md-select select { min-width: 0; width: 158px; height: 46px; border-radius: 14px; border-color: transparent; font-size: 16px; padding-right: 32px; }
+  .md-search input { font-size: 16px; }
+
+  .md-grid { gap: 12px; }
+  .md-card { padding: 16px; gap: 14px; border-radius: 24px; border-color: transparent; box-shadow: 0 1px 2px rgba(18, 48, 47, 0.05); }
+  .md-card:hover { border-color: transparent; box-shadow: 0 1px 2px rgba(18, 48, 47, 0.05); }
+  .md-card-ic { width: 46px; height: 46px; border-radius: 15px; }
+  .md-card-title h3 { font-size: 1.08rem; }
+  .md-icon-btn { width: 40px; height: 40px; border-radius: 12px; }
+  .md-facts { gap: 12px 14px; padding: 14px; border-radius: 16px; background: var(--bg-primary); }
+  .md-facts dd { font-size: 0.88rem; }
+  .md-note { padding: 10px 12px; font-size: 0.84rem; }
+
+  /* Status on the first row, the two actions side by side below it */
+  .md-card-foot { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 8px; padding-top: 0; border-top: none; }
+  .md-card-foot .md-status { grid-column: 1; grid-row: 1; }
+  .md-card-foot .md-refill { grid-column: 2; grid-row: 1; justify-self: end; }
+  .md-card-foot .md-btn { grid-row: 2; margin-left: 0; height: 44px; border-radius: 14px; }
+  .md-btn:active { transform: scale(0.97); }
+
+  .md-empty { padding: 44px 20px; border-radius: 24px; }
+  .mf.md-confirm { max-width: none; }
+  .md-confirm-body { padding: 30px 20px 20px; }
+}

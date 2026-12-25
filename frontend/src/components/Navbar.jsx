@@ -10,7 +10,7 @@ import './Navbar.css';
 const PAGES = {
   // `short` matches the tab bar label on phones.
   dashboard: { title: 'Dashboard', short: 'Today', section: 'Overview' },
-  medications: { title: 'Medications', section: 'My medicines' },
+  medications: { title: 'Medications', short: 'Medicines', section: 'My medicines' },
   timeline: { title: 'Dose history', short: 'History', section: 'My medicines' },
   sideeffects: { title: 'Side effects', section: 'My medicines' },
   interactions: { title: 'Interactions', section: 'Safety & sharing' },
