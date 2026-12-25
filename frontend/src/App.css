@@ -167,7 +167,7 @@
 
 @media (max-width: 768px) {
   .app-content {
-    padding: 16px;
+    padding: 8px 16px calc(var(--tabbar-h) + env(safe-area-inset-bottom) + 28px);
   }
 }
 
@@ -337,3 +337,19 @@
   cursor: pointer;
 }
 .app-load-error button:hover { background: var(--accent-hover); }
+
+/* ============================
+   Phone app shell
+   The sidebar gives way to the bottom tab bar, and each page change
+   eases in like moving between screens in an app.
+   ============================= */
+@media (max-width: 768px) {
+  .sb, .app-scrim { display: none; }
+  .app-page { animation: app-screen 0.28s var(--ease-out); }
+  button, a, [role="button"] { -webkit-tap-highlight-color: transparent; }
+  body { overscroll-behavior-y: none; }
+}
+@keyframes app-screen { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .app-page { animation: none; }
+}

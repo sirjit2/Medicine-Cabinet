@@ -67,6 +67,8 @@
   --nav-height: 68px;
   --sidebar-w: 264px;
   --sidebar-w-mini: 76px;
+  --tabbar-h: 64px;
+  --appbar-h: 58px;
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
 }
 

@@ -26,7 +26,7 @@
   transition: background 0.15s, border-color 0.15s, color 0.15s;
 }
 .tb-icon:hover, .tb-icon.is-on { border-color: var(--border-color-hover); color: var(--text-primary); background: var(--bg-primary); }
-.tb-menu { display: none; }
+.tb-menu, .tb-search-btn, .tb-search-back { display: none; }
 .tb-badge { position: absolute; top: -5px; right: -5px; min-width: 19px; height: 19px; padding: 0 5px; display: inline-flex; align-items: center; justify-content: center; border-radius: 999px; border: 2px solid #fff; background: var(--danger); color: #fff; font-size: 0.66rem; font-weight: 700; }
 
 /* Search */
@@ -130,4 +130,39 @@
 }
 @media (max-width: 420px) {
   .tb-crumb { display: none; }
+}
+
+/* Phones: a compact app bar. The tab bar replaces the menu, add button and account menu. */
+@media (max-width: 768px) {
+  /* No blur here: backdrop-filter would make the bar the containing block for the fixed notification sheet.
+     The bar also sits above the tab bar (z 70) so that sheet is not covered. */
+  .tb { height: var(--appbar-h); padding: 0 12px 0 18px; gap: 8px; background: var(--bg-primary); border-bottom-color: transparent; backdrop-filter: none; -webkit-backdrop-filter: none; z-index: 80; }
+  .tb-menu, .tb-add, .tb-anchor:has(.tb-user) { display: none; }
+  .tb-crumb { display: none; }
+  .tb-title h1 { font-size: 1.24rem; font-weight: 800; letter-spacing: -0.02em; }
+  .tb-right { gap: 6px; }
+  .tb-icon { width: 40px; height: 40px; border: none; background: none; border-radius: 12px; }
+  .tb-icon:active { background: var(--bg-secondary); }
+  .tb-search-btn { display: inline-flex; }
+  .tb-badge { top: 2px; right: 2px; }
+
+  /* Search takes over the bar */
+  .tb.is-searching .tb-left, .tb.is-searching .tb-right > :not(.tb-search) { display: none; }
+  .tb.is-searching .tb-right { flex: 1; }
+  .tb.is-searching .tb-search { display: flex; align-items: center; gap: 4px; flex: 1; width: auto; }
+  .tb.is-searching .tb-search-back { display: inline-flex; width: 40px; height: 40px; flex-shrink: 0; align-items: center; justify-content: center; border: none; border-radius: 12px; background: none; color: var(--text-primary); cursor: pointer; }
+  .tb.is-searching .tb-search-icon { left: 58px; }
+  .tb.is-searching .tb-search input { height: 44px; font-size: 16px; background: #fff; }
+  .tb.is-searching .tb-pop--search { position: fixed; top: var(--appbar-h); left: 12px; right: 12px; }
+
+  /* Notifications open as a sheet from the bottom */
+  .tb-pop--notif {
+    position: fixed; top: auto; left: 0; right: 0; bottom: 0; width: auto; max-height: 75vh;
+    border-radius: 26px 26px 0 0; padding-bottom: env(safe-area-inset-bottom);
+    box-shadow: 0 0 0 100vmax rgba(18, 48, 47, 0.38);
+    animation: bs-up 0.32s var(--ease-out);
+  }
+  .tb-pop--notif .tb-pop-head { padding: 18px 20px 14px; }
+  .tb-pop--notif .tb-notif-list { max-height: none; }
+  .tb-notif { min-height: 56px; align-items: center; }
 }

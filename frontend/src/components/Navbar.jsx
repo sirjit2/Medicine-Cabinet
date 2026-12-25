@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import {
-  Menu, Search, Bell, ChevronDown, LogOut, UserRound, Settings, Plus,
+  Menu, Search, Bell, ArrowLeft, ChevronDown, LogOut, UserRound, Settings, Plus,
   ShieldAlert, Clock, Package, CheckCircle2,
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
@@ -44,6 +44,8 @@ const Navbar = ({ onLogout }) => {
 
   const [query, setQuery] = useState('');
   const [searchOpen, setSearchOpen] = useState(false);
+  // Phones show search as an icon; tapping it turns the whole bar into a search field.
+  const [searching, setSearching] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
   const [userOpen, setUserOpen] = useState(false);
 
@@ -59,8 +61,15 @@ const Navbar = ({ onLogout }) => {
     ? medications.filter((m) => `${m.name} ${m.category} ${m.doctor}`.toLowerCase().includes(q)).slice(0, 6)
     : [];
 
+  const openSearch = () => {
+    setSearching(true);
+    // The field only becomes visible after this render, so focus it on the next frame.
+    requestAnimationFrame(() => searchRef.current?.querySelector('input')?.focus());
+  };
+
   const go = (id) => {
     setActivePage(id);
+    setSearching(false);
     setNotifOpen(false);
     setUserOpen(false);
     setSearchOpen(false);
@@ -68,7 +77,7 @@ const Navbar = ({ onLogout }) => {
   };
 
   return (
-    <header className="tb">
+    <header className={`tb ${searching ? 'is-searching' : ''}`}>
       <div className="tb-left">
         <button
           type="button"
@@ -86,7 +95,13 @@ const Navbar = ({ onLogout }) => {
 
       <div className="tb-right">
         {/* Search */}
+        <button type="button" className="tb-icon tb-search-btn" onClick={openSearch} aria-label="Search medications">
+          <Search size={19} />
+        </button>
         <div className="tb-search" ref={searchRef}>
+          <button type="button" className="tb-search-back" onClick={() => { setSearching(false); setQuery(''); }} aria-label="Close search">
+            <ArrowLeft size={20} />
+          </button>
           <Search size={16} className="tb-search-icon" />
           <input
             id="nav-search-input"
@@ -95,7 +110,10 @@ const Navbar = ({ onLogout }) => {
             value={query}
             onChange={(e) => { setQuery(e.target.value); setSearchOpen(true); }}
             onFocus={() => setSearchOpen(true)}
-            onKeyDown={(e) => { if (e.key === 'Enter' && q) go('medications'); }}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' && q) go('medications');
+              if (e.key === 'Escape') { setSearching(false); setQuery(''); }
+            }}
             aria-label="Search medications"
             autoComplete="off"
           />

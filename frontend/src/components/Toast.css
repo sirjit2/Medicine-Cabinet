@@ -49,5 +49,10 @@
 
 @media (max-width: 640px) {
   .toast-container { left: 16px; right: 16px; bottom: 16px; }
+}
+@media (max-width: 768px) {
+  /* Above the tab bar */
+  .toast-container { left: 16px; right: 16px; bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom) + 14px); }
+  .toast-item { min-width: 0; max-width: none; border-radius: 16px; }
   .toast-item { min-width: 0; max-width: none; }
 }

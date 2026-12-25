@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback, useRef } from 'react';
 import { AppContext } from './context/AppContext';
 import Navbar from './components/Navbar';
 import Sidebar from './components/Sidebar';
+import BottomNav from './components/BottomNav';
 import Dashboard from './pages/Dashboard';
 import Medications from './pages/Medications';
 import Interactions from './pages/Interactions';
@@ -355,7 +356,7 @@ function App() {
         <div className="app-main">
           <Navbar onLogout={signOut} />
           <main className="app-content" id="main">
-            {dataStatus === 'ready' && renderPage()}
+            {dataStatus === 'ready' && <div className="app-page" key={activePage}>{renderPage()}</div>}
             {dataStatus === 'loading' && (
               <div className="app-loading app-loading--inline" role="status" aria-label="Loading your cabinet" />
             )}
@@ -368,6 +369,7 @@ function App() {
             )}
           </main>
         </div>
+        <BottomNav onLogout={signOut} />
       </div>
       {medForm && (
         <MedicationForm
